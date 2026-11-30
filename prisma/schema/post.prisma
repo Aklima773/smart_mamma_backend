@@ -1,0 +1,31 @@
+model Post {
+  id         String @id @default(uuid())
+  authorId   String
+  categoryId String
+
+  title      String
+  slug       String  @unique
+  content    String  @db.Text
+  coverImage String?
+  excerpt    String?
+
+  status          PostStatus @default(DRAFT)
+  rejectionReason String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  publishedAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  author User @relation(fields: [authorId], references: [id])
+
+  category Category @relation(fields: [categoryId], references: [id])
+
+  comments  Comment[]
+  reactions PostReaction[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status])
+  @@map("posts")
+}

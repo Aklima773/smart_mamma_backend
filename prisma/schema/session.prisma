@@ -1,0 +1,24 @@
+model Session {
+  id           String @id @default(uuid())
+  specialistId String
+
+  title       String
+  description String  @db.Text
+  thumbnail   String?
+
+  meetingUrl String
+
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+
+  isPremium Boolean       @default(true)
+  status    SessionStatus @default(SCHEDULED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  specialist Specialist @relation(fields: [specialistId], references: [id])
+
+  @@index([status, startsAt])
+  @@map("sessions")
+}

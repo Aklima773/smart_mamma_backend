@@ -1,0 +1,16 @@
+model CommentReaction {
+  id        String @id @default(uuid())
+  userId    String
+  commentId String
+
+  type ReactionType @default(LIKE)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  comment Comment @relation(fields: [commentId], references: [id])
+
+  @@unique([userId, commentId])
+  @@map("comment_reactions")
+}

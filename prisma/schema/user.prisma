@@ -1,0 +1,35 @@
+model User {
+  id           String       @id @default(uuid())
+  name         String       @db.VarChar(255)
+  email        String       @unique
+  password     String?
+  googleId           String?      @unique
+  authProvider       AuthProvider @default(CREDENTIAL)
+  emailVerified      Boolean      @default(false)
+  activeStatus ActiveStatus @default(ACTIVE)
+  role         Role         @default(USER)
+  needPasswordChange Boolean      @default(false)
+  imageUrl           String       @default("")
+  imagePublicId      String       @default("")
+  isDeleted          Boolean      @default(false)
+  
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile          Profile?
+  specialist       Specialist?
+  periodCycles     PeriodCycle[]
+  dailyLogs        DailyLog[]
+  subscriptions    Subscription[]
+  notifications    Notification[]
+  healthPreference HealthPreference?
+
+  posts            Post[]
+  comments         Comment[]
+  postReactions    PostReaction[]
+  commentReactions CommentReaction[]
+
+ 
+  @@map("users")
+}

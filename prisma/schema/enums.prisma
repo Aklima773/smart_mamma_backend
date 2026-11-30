@@ -1,0 +1,113 @@
+enum Role {
+  USER
+  CONTENT_WRITER
+  SPECIALIST
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AuthProvider {
+  GOOGLE
+  CREDENTIAL
+}
+
+enum ActiveStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum SpecialistType {
+  DOCTOR
+  NUTRITIONIST
+}
+
+enum SpecialistVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum FlowIntensity {
+  NONE
+  SPOTTING
+  LIGHT
+  MEDIUM
+  HEAVY
+}
+
+enum Symptom {
+  CRAMPS
+  HEADACHE
+  FATIGUE
+  BLOATING
+  BACK_PAIN
+  BREAST_TENDERNESS
+  ACNE
+  NAUSEA
+  MOOD_SWINGS
+  FOOD_CRAVINGS
+}
+
+enum Mood {
+  HAPPY
+  NORMAL
+  SAD
+  ANXIOUS
+  IRRITATED
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum ReactionType {
+  LIKE
+  LOVE
+  CARE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum NotificationType {
+  PERIOD_REMINDER
+  MISSED_PERIOD
+  SESSION_REMINDER
+  POST_APPROVED
+  POST_REJECTED
+  COMMENT_REPLY
+  SYSTEM
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}

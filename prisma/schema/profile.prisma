@@ -1,0 +1,24 @@
+model Profile {
+  id     String @id @default(uuid())
+  userId String @unique
+
+  profilePhoto String?
+  bio          String?
+  phone        String?
+  dateOfBirth  DateTime? @db.Date
+
+  averageCycleLength  Int @default(28)
+  averagePeriodLength Int @default(5)
+
+  trackingEnabled     Boolean @default(false)
+  notificationEnabled Boolean @default(false)
+
+  timezone String @default("Asia/Dhaka")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("profiles")
+}
