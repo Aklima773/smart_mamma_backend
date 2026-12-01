@@ -9,6 +9,7 @@ import config from "../../config";
 import { jwtUtils } from "../../utils/jwt";
 import { prisma } from "../../lib/prisma";
 import { authService } from "../auth/auth.service";
+import { AppError } from "../../utils/AppError";
 
 
 const registerUser = catchAsync (async (req: Request, res: Response, next:NextFunction)=>{
@@ -129,13 +130,47 @@ const updateUserRoleStatus = catchAsync(
     }
 );
 
+const uploadProfileImage = catchAsync(
+  async (req: Request, res: Response) => {
+    console.log("Uploaded file:", req.file);
+
+    if (!req.file) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "No File Provided."
+      );
+    }
+
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new AppError(
+        httpStatus.UNAUTHORIZED,
+        "Unauthorized user"
+      );
+    }
+
+    const result = await userService.uploadProfileImage(
+      req.file.buffer,
+      userId
+    );
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: "Profile image uploaded successfully",
+      data: result,
+    });
+  }
+);
 export const userController ={
     registerUser ,
     getMyProfile,
     updateMyProfile,
     getAllUsersProfile,
     updateUserRoleStatus,
-    verifyUserEmail
+    verifyUserEmail,
+    uploadProfileImage
 }
    
 

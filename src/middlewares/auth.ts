@@ -67,7 +67,10 @@ export const auth = (...requiredRoles : Role[]) =>{
         }
 
         req.user={
-            email,name,id,role
+            email,
+            name,
+            id,
+            role
         }
         next();
     }

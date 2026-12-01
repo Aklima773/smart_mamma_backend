@@ -7,6 +7,7 @@ import { AuthValidation } from "../auth/auth.validation";
 import { userValidation } from "./user.validation";
 import { validateRequest } from "../../middlewares/validateRequest";
 import { authController } from "../auth/auth.controller";
+import { upload } from "../../lib/multer";
 
 
 
@@ -21,8 +22,13 @@ router.post("/register",
     validateRequest(AuthValidation.UserRegistrationZodSchema),
     userController.registerUser)
 
+router.patch("/profile-image",
+    auth(Role.SUPER_ADMIN,Role.ADMIN,Role.CONTENT_WRITER,Role.SPECIALIST,Role.USER),
+    upload.single("ProfileImage"),
+    userController.uploadProfileImage
+);
 
-
+    
 router.post(
 	"/verify-email",
 	validateRequest(userValidation.UserEmailVerifyZodSchema),
