@@ -29,4 +29,25 @@ export default{
     cloudinary_cloud_name: process.env.CLOUDINARY_CLOUD_NAME!,
     cloudinary_api_secret:process.env.CLOUDINARY_API_SECRET!,
     cloudinary_api_key: process.env.CLOUDINARY_API_KEY!,
+
+bkash_base_url:process.env.BKASH_BASE_URL!,
+bkash_username:process.env.BKASH_USERNAME!,
+bkash_password:process.env.BKASH_PASSWORD!,
+bkash_app_key:process.env.BKASH_APP_KEY!,
+bkash_app_secret:process.env.BKASH_APP_SECRET!,
+bkash_callback_url:process.env.BKASH_CALLBACK_URL!,
+
+admin_name:process.env.ADMIN_NAME!,
+admin_email:process.env.ADMIN_EMAIL!,
+admin_password:process.env.ADMIN_PASSWORD!,
+
+specialist_name:process.env.SPECIALIST_NAME!,
+specialist_email:process.env.SPECIALIST_EMAIL!,
+specialist_password:process.env.SPECIALIST_PASSWORD!,
+
+
+
+super_admin_name:process.env.SUPER_ADMIN_NAME!,
+super_admin_email:process.env.SUPER_ADMIN_EMAIL!,
+super_admin_password:process.env.SUPER_ADMIN_PASSWORD!,
 }

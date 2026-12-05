@@ -4,6 +4,7 @@ import { prisma } from "./lib/prisma";
 import config from "./config";
 import { redisClient } from "./lib/redis";
 import { transporter } from "./lib/nodemailer";
+import { seedSuperAdmin, seedTesterAdmin, seedTesterSpecialist } from "./utils/seed";
 
  const PORT = config.port
 
@@ -17,6 +18,12 @@ async function main(){
   await redisClient.connect();
 
   await transporter.verify();
+
+  await seedSuperAdmin();
+		await seedTesterAdmin();
+		await seedTesterSpecialist();
+
+
   console.log("Nodemailer connected successfully")
   console.log("Redis Connect Successfully")
         app.listen(PORT, ()=>{

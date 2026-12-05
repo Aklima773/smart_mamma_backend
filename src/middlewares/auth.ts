@@ -7,16 +7,18 @@ import { JwtPayload } from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
 import { Role } from "../../prisma/src/generated/prisma/enums";
 
-declare global{
 
-    namespace Express{
-        interface Request{
-            user?:{
+export interface RequestUser{
                 email:string;
                 name: string;
                 id: string;
                 role:Role;
-            }
+}
+declare global{
+
+    namespace Express{
+        interface Request{
+            user?:RequestUser
         }
     }
 }

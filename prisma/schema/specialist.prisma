@@ -1,24 +1,43 @@
 model Specialist {
-  id     String @id @default(uuid())
-  userId String @unique
+  id String @id @default(uuid())
 
-  type               SpecialistType
-  designation        String
-  specialization     String
-  qualification      String
-  experienceYears    Int
-  registrationNumber String?
-  workplace          String?
-  bio                String?
+  name    String
+  email   String  @unique
+  address String?
 
-  verificationStatus VerificationStatus @default(PENDING)
+  specialization  String
+  licenseNumber   String @unique
+  qualifications String
+  experienceYears Int
+
+  bio             String?
+  consultationFee Decimal? @db.Decimal(10, 2)
+
+  contactNumber String?
+
+  verificationStatus SpecialistVerificationStatus @default(PENDING)
+  rejectionReason    String?
+  reviewedBy         String?
+  reviewedAt         DateTime?
+
+  resume          String?
+  resumePublicId   String?
+  additionalFiles Json? // Array of file URLs or file metadata // Stores: [{ url: "...", publicId: "..." }]
+
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
+  schedules Schedule[]
+  appointments Appointment[]
   sessions Session[]
 
+  @@index([email], name: "idx_specialist_email")
   @@map("specialists")
 }

@@ -10,6 +10,11 @@ import { userRoutes } from "./modules/users/user.route";
 import { redisClient } from "./lib/redis";
 import { property } from "zod";
 import crypto from "crypto"
+import getBkashIdToken from "./lib/bkash";
+import { appointmentRoutes } from "./modules/appointment/appointment.route";
+import { specialistRoutes } from "./modules/specialist/specialist.route";
+
+
 
 
 
@@ -36,35 +41,26 @@ app.get("/",async (req:Request, res:Response)=>{
 
 
 app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
-    try {
+	try {
+		const grantIdTokenResult = await getBkashIdToken();
 
-        const otp = crypto.randomInt(100000,1000000)
-        
-        // await redisClient.set(
-        //     "forget-password-otp:patient1@gmail.com",
-        //     "123456",
-        //     {
-        //         expiration: {
-        //             type: "EX",
-        //             value: 60
-        //         }
-        //     }
-        // );
+		console.log(grantIdTokenResult);
 
-        res.status(200).json({
-            success: true,
-            message: "OTP stored successfully",
-            data: otp
-        });
-
-    } catch (error) {
-        console.log(error);
-        next(error);
-    }
+		res.status(httpStatus.OK).json({
+			success: true,
+			message: "Welcome to PH Healthcare System Backend",
+			data: null,
+		});
+	} catch (error) {
+		console.log(error);
+		next(error);
+	}
 });
 
 app.use("/api/users", userRoutes)
 app.use("/api/auth", authRoutes)
+app.use("/api/v1/appointment", appointmentRoutes)
+app.use("/api/v1/specialist", specialistRoutes)
 
 app.use(notFound)
 
