@@ -167,12 +167,8 @@ export const seedTesterSpecialist = async () => {
 
 		console.log("Tester Specialist Created : ", testerSpecialist);
 	} catch (error) {
-		console.log("Error Seeding Tester Specialist : ", error);
-
-		await prisma.user.delete({
-			where: {
-				email: config.specialist_email,
-			},
-		});
-	}
+    console.error("Error Seeding Tester Specialist:", error);
+    throw error;
+}
+	
 };
