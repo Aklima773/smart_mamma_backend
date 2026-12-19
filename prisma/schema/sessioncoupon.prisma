@@ -1,0 +1,24 @@
+model SessionCoupon {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  sessionId String
+  session   GeneralSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  // Optional: restrict coupon to one particular registered email
+  allowedEmail String?
+
+  maxRedemptions Int @default(100)
+  usedCount      Int @default(0)
+
+  expiresAt DateTime?
+  isActive  Boolean   @default(true)
+
+  enrollments SessionEnrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("session_coupons")
+}

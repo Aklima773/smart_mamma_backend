@@ -1,0 +1,25 @@
+model GeneralSession {
+  id String @id @default(uuid())
+
+  title           String
+  slug            String   @unique
+  description     String?
+  importantPoints String[]
+
+  videoUrl      String
+  videoPublicId String
+  videoDuration Int // Duration in seconds
+
+  status GeneralSessionStatus @default(DRAFT)
+
+  specialistId String
+  specialist   Specialist @relation(fields: [specialistId], references: [id])
+
+  coupons     SessionCoupon[]
+  enrollments SessionEnrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("generalsessions")
+}

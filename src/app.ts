@@ -7,12 +7,13 @@ import { notFound } from "./middlewares/notFound";
 import  httpStatus from 'http-status';
 import { globalErrorHandler } from "./middlewares/globalErrorHandler";
 import { userRoutes } from "./modules/users/user.route";
-import { redisClient } from "./lib/redis";
-import { property } from "zod";
-import crypto from "crypto"
 import getBkashIdToken from "./lib/bkash";
-import { appointmentRoutes } from "./modules/appointment/appointment.route";
-import { specialistRoutes } from "./modules/specialist/specialist.route";
+import { SpecialistRoutes } from "./modules/specialist/specialist.route";
+import { appointementRoutes } from "./modules/appointment/appointment.route";
+import { PaymentRoutes } from "./modules/payment/payment.route";
+import { ScheduleRoutes } from "./modules/schedule/schedule.route";
+
+
 
 
 
@@ -26,7 +27,7 @@ app.use(cors({
 }))
 
 
-const endpointSecret = config.stripe_webhook_secret
+// const endpointSecret = config.stripe_webhook_secret
 
 
 
@@ -59,8 +60,10 @@ app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
 
 app.use("/api/users", userRoutes)
 app.use("/api/auth", authRoutes)
-app.use("/api/v1/appointment", appointmentRoutes)
-app.use("/api/v1/specialist", specialistRoutes)
+app.use("/api/v1/appointment", appointementRoutes)
+app.use("/api/v1/specialist", SpecialistRoutes)
+app.use("/api/schedule", ScheduleRoutes)
+app.use("/api/payments", PaymentRoutes)
 
 app.use(notFound)
 

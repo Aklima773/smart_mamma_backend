@@ -23,12 +23,13 @@ model User {
   subscriptions    Subscription[]
   notifications    Notification[]
   healthPreference HealthPreference?
-
-  posts            Post[]
-  comments         Comment[]
-  postReactions    PostReaction[]
-  commentReactions CommentReaction[]
   appointments     Appointment[]
+
+  posts              Post[]
+  comments           Comment[]
+  postReactions      PostReaction[]
+  commentReactions   CommentReaction[]
+  sessionEnrollments SessionEnrollment[]
 
   @@map("users")
 }

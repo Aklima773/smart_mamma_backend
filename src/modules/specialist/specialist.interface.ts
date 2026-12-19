@@ -1,5 +1,6 @@
 import { SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums";
 
+
 export interface IApplyAsSpecialistPayload {
 	user: {
 		name: string;

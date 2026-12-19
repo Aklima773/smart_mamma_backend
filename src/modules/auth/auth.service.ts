@@ -35,14 +35,26 @@ const loginUser =async(payload : ILoginUser)=>{
             throw new Error("Your account has been SUSPENDED. Please contact support ")
         }
 
-    if (user.password === null && user.googleId !== null) {
-		throw new AppError(
-			httpStatus.BAD_REQUEST,
-			"User Already Has Account Registered With Google. Try To Login With Google.",
-		);
-	}
+  if (!user.password) {
+    if (user.googleId) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "User Already Has Account Registered With Google. Try To Login With Google."
+        );
+    }
 
-    const isPasswordMatched = await bcrypt.compare(password, user.password as string);
+    throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Password login is not available for this account."
+    );
+}
+
+// 	console.log("Password type:", typeof password);
+// console.log("Database password type:", typeof user.password);
+// console.log("Database password is null:", user.password === null);
+// console.log("Database password constructor:", user.password?.constructor?.name);
+
+    const isPasswordMatched = await bcrypt.compare(password, user.password);
 
    if (!isPasswordMatched) {
 		throw new AppError(httpStatus.UNAUTHORIZED, "Invalid credentials");

@@ -27,24 +27,17 @@ const bookAppointment = catchAsync (async (req: Request, res: Response, next:Nex
 
 });
 
-const bookAppointmentCallback= catchAsync (async (req: Request, res: Response, next:NextFunction)=>{
 
-    console.log(req.query, "req.query");
-     console.log("Callback route is working");
-        console.log(req.query, "req.query");
+const bookAppointmentCallback = catchAsync(
+    async (req: Request, res: Response) => {
+        console.log("bKash Callback:", req.query);
 
-    const {redirectUrl} = await appointmentService.bookAppointmentCallback(req.query);
-   
+        const { redirectUrl } =
+            await appointmentService.bookAppointmentCallback(req.query);
 
-res.redirect(redirectUrl)
-    sendResponse(res,{
-        success: true,
-        statusCode: httpStatus.OK,
-        message: "Appointment create successfully",
-        data:res
-    })
-
-});
+        return res.redirect(redirectUrl);
+    }
+);
 
 
 const payAppointment = catchAsync(async (req: Request, res: Response) => {
@@ -71,13 +64,100 @@ const cancelAppointment = catchAsync(async (req: Request, res: Response) => {
 		data: result,
 	});
 });
+const updateAppointmentStatus = catchAsync(
+	async (req: Request, res: Response) => {
+		const appointmentId = req.params.appointmentId as string;
+		const payload = req.body;
+		const user = req.user!;
+
+		const result = await appointmentService.updateAppointmentStatus(
+			appointmentId,
+			payload,
+			user,
+		);
+		sendResponse(res, {
+			statusCode: httpStatus.OK,
+			success: true,
+			message: "Appointment Status Updated Successfully",
+			data: result,
+		});
+	},
+);
+
+const getMyAppointments = catchAsync(async (req: Request, res: Response) => {
+	const user = req.user!;
+
+	const { data, meta } = await appointmentService.getMyAppointments(
+		req.query,
+		user,
+	);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Appointments Retrieved Successfully",
+		data,
+		meta,
+	});
+});
+
+const getSpecialistAppointments = catchAsync(
+	async (req: Request, res: Response) => {
+		const user = req.user!;
+
+		const { data, meta } = await appointmentService.getSpecialistAppointments(
+			req.query,
+			user,
+		);
+		sendResponse(res, {
+			statusCode: httpStatus.OK,
+			success: true,
+			message: "Appointments Retrieved Successfully",
+			data,
+			meta,
+		});
+	},
+);
+
+const getAllAppointments = catchAsync(async (req: Request, res: Response) => {
+	const { data, meta } = await appointmentService.getAllAppointments(
+		req.query,
+	);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Appointments Retrieved Successfully",
+		data,
+		meta,
+	});
+});
+
+const getSingleAppointment = catchAsync(async (req: Request, res: Response) => {
+	const appointmentId = req.params.appointmentId as string;
+	const user = req.user!;
+
+	const result = await appointmentService.getSingleAppointment(
+		appointmentId,
+		user,
+	);
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Appointment Retrieved Successfully",
+		data: result,
+	});
+});
 
 
 export const AppointmentController= {
     bookAppointment,
     bookAppointmentCallback,
     payAppointment,
-    cancelAppointment
+    cancelAppointment,
+    updateAppointmentStatus,
+	getMyAppointments,
+	getSpecialistAppointments,
+	getAllAppointments,
+	getSingleAppointment,
 };
 
 

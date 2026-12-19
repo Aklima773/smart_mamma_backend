@@ -1,0 +1,18 @@
+model SessionEnrollment {
+  id String @id @default(uuid())
+
+  sessionId String
+  userId    String
+  couponId  String
+
+  session GeneralSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id])
+  coupon  SessionCoupon  @relation(fields: [couponId], references: [id])
+
+  status SessionEnrollmentStatus @default(ACTIVE)
+
+  enrolledAt DateTime @default(now())
+
+  @@unique([sessionId, userId])
+  @@map("session_enrollments")
+}

@@ -130,3 +130,14 @@ enum ScheduleStatus {
   DRAFT
   PUBLISHED
 }
+
+enum GeneralSessionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SessionEnrollmentStatus {
+  ACTIVE
+  REVOKED
+}

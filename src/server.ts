@@ -5,6 +5,7 @@ import config from "./config";
 import { redisClient } from "./lib/redis";
 import { transporter } from "./lib/nodemailer";
 import { seedSuperAdmin, seedTesterAdmin, seedTesterSpecialist } from "./utils/seed";
+import { deleteUnverifiedSpecialists } from "./lib/corn";
 
  const PORT = config.port
 
@@ -22,6 +23,8 @@ async function main(){
   await seedSuperAdmin();
 		await seedTesterAdmin();
 		await seedTesterSpecialist();
+
+        await deleteUnverifiedSpecialists();
 
 
   console.log("Nodemailer connected successfully")
