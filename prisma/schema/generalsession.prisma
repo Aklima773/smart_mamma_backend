@@ -3,8 +3,12 @@ model GeneralSession {
 
   title           String
   slug            String   @unique
+  category    String @db.VarChar(80)
+  categorySlug String @db.VarChar(100)
   description     String?
   importantPoints String[]
+  thumbnailUrl    String?
+  thumbnailPublicId String
 
   videoUrl      String
   videoPublicId String
@@ -17,6 +21,7 @@ model GeneralSession {
 
   coupons     SessionCoupon[]
   enrollments SessionEnrollment[]
+  comments SessionComment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -1,0 +1,27 @@
+model SessionComment {
+  id        String   @id @default(uuid())
+
+  sessionId String
+  userId    String
+
+  parentId  String?
+
+  content   String
+
+  session   GeneralSession @relation(fields: [sessionId],references: [id],onDelete: Cascade)
+
+  user      User @relation(fields: [userId],references: [id],onDelete: Cascade)
+
+  parent    SessionComment? @relation("CommentReplies",fields: [parentId],references: [id],onDelete: Cascade)
+
+  replies   SessionComment[] @relation("CommentReplies")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sessionId, parentId, createdAt])
+  @@index([parentId])
+  @@index([userId])
+
+  @@map("session_comments")
+}

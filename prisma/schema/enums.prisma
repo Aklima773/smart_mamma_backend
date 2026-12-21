@@ -141,3 +141,12 @@ enum SessionEnrollmentStatus {
   ACTIVE
   REVOKED
 }
+// enum GeneralSessionCategory {
+//   PREGNANCY
+//   POSTPARTUM
+//   BABY_CARE
+//   NUTRITION
+//   FITNESS
+//   MENTAL_HEALTH
+//   GENERAL
+// }

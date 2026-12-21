@@ -22,7 +22,7 @@ model Post {
 
   category Category @relation(fields: [categoryId], references: [id])
 
-  comments  Comment[]
+
   reactions PostReaction[]
 
   @@index([status, publishedAt])

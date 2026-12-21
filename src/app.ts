@@ -12,6 +12,9 @@ import { SpecialistRoutes } from "./modules/specialist/specialist.route";
 import { appointementRoutes } from "./modules/appointment/appointment.route";
 import { PaymentRoutes } from "./modules/payment/payment.route";
 import { ScheduleRoutes } from "./modules/schedule/schedule.route";
+import { GeneralSessionRoutes } from "./modules/generalSession/generalSession.route";
+import { sessionCommentRoutes } from "./modules/sessinComment/sessionComment.route";
+
 
 
 
@@ -64,6 +67,8 @@ app.use("/api/v1/appointment", appointementRoutes)
 app.use("/api/v1/specialist", SpecialistRoutes)
 app.use("/api/schedule", ScheduleRoutes)
 app.use("/api/payments", PaymentRoutes)
+app.use("/api/session", GeneralSessionRoutes)
+app.use("/api/comments", sessionCommentRoutes)
 
 app.use(notFound)
 
