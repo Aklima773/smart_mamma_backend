@@ -150,3 +150,20 @@ enum SessionEnrollmentStatus {
 //   MENTAL_HEALTH
 //   GENERAL
 // }
+
+// ...period tracking.. 
+enum PeriodBleeding {
+  NONE
+  SPOTTING
+  LIGHT
+  MEDIUM
+  HEAVY
+}
+
+enum BleedingColor {
+  BRIGHT_RED
+  DARK_RED
+  BROWN
+  PINK
+  OTHER
+}

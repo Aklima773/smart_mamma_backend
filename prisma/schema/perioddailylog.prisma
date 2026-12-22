@@ -1,0 +1,27 @@
+model PeriodDailyLog {
+  id String @id @default(uuid())
+
+  trackerId String
+  tracker PeriodTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+
+  logDate DateTime @db.Date
+
+  bleeding PeriodBleeding?
+  bleedingColor BleedingColor?
+
+  moods String[] @default([])
+  symptoms String[] @default([])
+
+  energyLevel String?
+  sleepQuality String?
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([trackerId, logDate])
+  @@index([trackerId, logDate])
+
+  @@map("period_daily_logs")
+}

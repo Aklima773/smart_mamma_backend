@@ -19,17 +19,13 @@ model User {
 
   profile          Profile?
   specialist       Specialist?
-  periodCycles     PeriodCycle[]
-  dailyLogs        DailyLog[]
   subscriptions    Subscription[]
-  notifications    Notification[]
-  healthPreference HealthPreference?
   appointments Appointment[]
 
-  posts            Post[]
-  postReactions    PostReaction[]
   sessionEnrollments SessionEnrollment[]
   sessionComments SessionComment[]
+  periodTracker PeriodTracker?
+ 
  
   @@map("users")
 }

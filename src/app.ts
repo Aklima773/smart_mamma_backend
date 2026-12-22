@@ -14,6 +14,7 @@ import { PaymentRoutes } from "./modules/payment/payment.route";
 import { ScheduleRoutes } from "./modules/schedule/schedule.route";
 import { GeneralSessionRoutes } from "./modules/generalSession/generalSession.route";
 import { sessionCommentRoutes } from "./modules/sessinComment/sessionComment.route";
+import { periodTrackerRoutes } from "./modules/periodTracker/periodTracker.route";
 
 
 
@@ -69,6 +70,7 @@ app.use("/api/schedule", ScheduleRoutes)
 app.use("/api/payments", PaymentRoutes)
 app.use("/api/session", GeneralSessionRoutes)
 app.use("/api/comments", sessionCommentRoutes)
+app.use("/api/period-tracker",periodTrackerRoutes);
 
 app.use(notFound)
 
