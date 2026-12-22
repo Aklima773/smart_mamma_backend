@@ -7,7 +7,7 @@ model SessionEnrollment {
 
   session GeneralSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   user    User           @relation(fields: [userId], references: [id])
-  coupon  SessionCoupon?  @relation(fields: [couponId], references: [id])
+  coupon  SessionCoupon? @relation(fields: [couponId], references: [id])
 
   status SessionEnrollmentStatus @default(ACTIVE)
 

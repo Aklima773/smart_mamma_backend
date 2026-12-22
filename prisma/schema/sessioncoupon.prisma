@@ -1,7 +1,7 @@
 model SessionCoupon {
   id String @id @default(uuid())
 
-  code String 
+  code String
 
   sessionId String
   session   GeneralSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)

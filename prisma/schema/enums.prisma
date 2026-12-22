@@ -141,6 +141,7 @@ enum SessionEnrollmentStatus {
   ACTIVE
   REVOKED
 }
+
 // enum GeneralSessionCategory {
 //   PREGNANCY
 //   POSTPARTUM
@@ -166,4 +167,16 @@ enum BleedingColor {
   BROWN
   PINK
   OTHER
+}
+
+enum PeriodReminderType {
+  UPCOMING_PERIOD
+  PERIOD_DUE
+  TRACKING_CHECK_IN
+  LONG_DELAY_CHECK_IN
+}
+
+enum PeriodReminderChannel {
+  IN_APP
+  EMAIL
 }

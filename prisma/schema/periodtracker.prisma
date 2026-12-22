@@ -2,20 +2,21 @@ model PeriodTracker {
   id String @id @default(uuid())
 
   userId String @unique
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   ageAtSetup Int?
 
-  averageCycleLength Int?
+  averageCycleLength  Int?
   averagePeriodLength Int?
 
-  reminderEnabled Boolean @default(false)
+  reminderEnabled      Boolean @default(false)
   emailReminderEnabled Boolean @default(false)
 
   trackingConsentAt DateTime?
 
-  cycles PeriodCycle[]
+  cycles    PeriodCycle[]
   dailyLogs PeriodDailyLog[]
+  reminders PeriodReminder[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

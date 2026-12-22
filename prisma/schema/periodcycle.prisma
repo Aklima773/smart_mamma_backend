@@ -2,19 +2,18 @@ model PeriodCycle {
   id String @id @default(uuid())
 
   trackerId String
-  tracker PeriodTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  tracker   PeriodTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
 
-  startDate DateTime @db.Date
-  endDate DateTime? @db.Date
+  startDate DateTime  @db.Date
+  endDate   DateTime? @db.Date
 
   isUnusual Boolean @default(false)
-  notes String?
+  notes     String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([trackerId, startDate])
   @@index([trackerId, startDate])
-
   @@map("period_cycles")
 }

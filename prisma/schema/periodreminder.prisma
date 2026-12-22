@@ -1,0 +1,25 @@
+model PeriodReminder {
+  id String @id @default(uuid())
+
+  trackerId String
+  tracker   PeriodTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+
+  type    PeriodReminderType
+  channel PeriodReminderChannel
+
+  scheduledFor DateTime @db.Date
+
+  title   String
+  message String
+
+  readAt DateTime?
+  sentAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([trackerId, type, channel, scheduledFor])
+  @@index([trackerId, createdAt])
+  @@index([trackerId, readAt])
+  @@map("period_reminders")
+}

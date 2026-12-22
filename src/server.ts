@@ -6,6 +6,7 @@ import { redisClient } from "./lib/redis";
 import { transporter } from "./lib/nodemailer";
 import { seedSuperAdmin, seedTesterAdmin, seedTesterSpecialist } from "./utils/seed";
 import { deleteUnverifiedSpecialists } from "./lib/corn";
+import { startPeriodReminderCron } from "./modules/periodreminder/periodReminder.cron";
 
  const PORT = config.port
 
@@ -25,6 +26,7 @@ async function main(){
 		await seedTesterSpecialist();
 
         await deleteUnverifiedSpecialists();
+        await startPeriodReminderCron();
 
 
   console.log("Nodemailer connected successfully")

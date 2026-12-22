@@ -1,13 +1,13 @@
 model GeneralSession {
   id String @id @default(uuid())
 
-  title           String
-  slug            String   @unique
-  category    String @db.VarChar(80)
-  categorySlug String @db.VarChar(100)
-  description     String?
-  importantPoints String[]
-  thumbnailUrl    String?
+  title             String
+  slug              String   @unique
+  category          String   @db.VarChar(80)
+  categorySlug      String   @db.VarChar(100)
+  description       String?
+  importantPoints   String[]
+  thumbnailUrl      String?
   thumbnailPublicId String
 
   videoUrl      String
@@ -21,7 +21,7 @@ model GeneralSession {
 
   coupons     SessionCoupon[]
   enrollments SessionEnrollment[]
-  comments SessionComment[]
+  comments    SessionComment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
