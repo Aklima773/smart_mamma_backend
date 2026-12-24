@@ -211,3 +211,52 @@ PATCH http://localhost:5000/api/period-tracker/settings
 25. Mark as Read REminder
 
 PATCH http://localhost:5000/api/period-tracker/reminders/:remindersId/read
+
+26. Period Tracking Data convert as report and send it to email and download link getting  POST http://localhost:5000/api/period-tracker/reports/generate
+
+
+
+General Advice Seesions Vedio Available applying Copun
+
+27.Create Sessions by specialist
+
+POST http://localhost:5000/api/session/create-session
+
+data: {  "title": "PCOS ",  "description": "A comprehensive learning session covering PCOS",  "category": "PCOS",  "importantPoints": [    "Understanding pregnancy stages",    "Healthy nutrition during pregnancy",    "Importance of regular checkups",    "Maternal physical and mental wellness",    "Understanding baby development"  ],  "autoCreateCoupon": true,  "customCouponCode": "SMART MAMMA",    "couponMaxRedemptions": 100,  "couponExpiresAt": "2027-12-31T23:59:59.000Z"}
+
+video
+thumbnail
+
+28. Get sessions according specialist Id 
+
+GET http://localhost:5000/api/session/general-session/specialist/e6acb6d8-51a4-420e-be2a-1f8a1e10bc81
+
+29.Get general session by slug
+GET http://localhost:5000/api/session/general-session?slug=pcos
+
+30.Update session status by specialist, admin, superAdmin
+
+PATCH http://localhost:5000/api/session/c929d193-aaba-4653-b431-e32921b0e59f
+{
+    "status": "PUBLISHED"
+}
+
+31. General Session Get Publicly
+
+GET http://localhost:5000/api/session/general-session
+
+32. My Enrollment on Session
+
+GET http://localhost:5000/api/session/my/enrollments
+
+33. Get Session by Specialist Id
+
+GET http://localhost:5000/api/session/general-session/specialist/:specialistId
+
+34. Delete session by spcialist
+
+DELTE http://localhost:5000/api/session/general-session/specialist/:specialistId
+
+35. ENroll user and apply copun 
+
+POST http://localhost:5000/api/session/apply-coupon/:sessionId
