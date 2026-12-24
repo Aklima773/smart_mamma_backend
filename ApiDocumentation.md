@@ -260,3 +260,30 @@ DELTE http://localhost:5000/api/session/general-session/specialist/:specialistId
 35. ENroll user and apply copun 
 
 POST http://localhost:5000/api/session/apply-coupon/:sessionId
+
+36. Create comment on any general session after enrolment
+
+POST http://localhost:5000/api/comments/:sessionId
+
+{
+    "sessionId":"fdd7c3ac-8c89-45c0-93d7-0d8d80f05266",
+    "content":"this is my 1st comment"
+}
+
+37. Create reply on comment
+
+POST http://localhost:5000/api/comments/:commentId
+
+{
+    "commentId":"fdd7c3ac-8c89-45c0-93d7-0d8d80f05266",
+    "content":"this is my 1st reply"
+}
+
+38. Get my comment
+
+GET http://localhost:5000/api/comments/:sessionId
+
+{
+    "sessionId":"fdd7c3ac-8c89-45c0-93d7-0d8d80f05266",
+    "content":"this is my 1st comment"
+}

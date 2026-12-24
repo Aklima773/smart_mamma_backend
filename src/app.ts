@@ -18,6 +18,8 @@ import { periodTrackerRoutes } from "./modules/periodTracker/periodTracker.route
 import { cycleIntelligenceRoutes } from "./modules/cycleintelligence/cycleintelligence.route";
 import { periodReminderRoutes } from "./modules/periodreminder/periodReminder.route";
 import { periodReportRoutes } from "./modules/periodReport/periodReport.route";
+import { PrescriptionRoutes } from "./modules/prescription/prescription.route";
+
 
 
 
@@ -71,6 +73,7 @@ app.use("/api/v1/appointment", appointementRoutes)
 app.use("/api/v1/specialist", SpecialistRoutes)
 app.use("/api/schedule", ScheduleRoutes)
 app.use("/api/payments", PaymentRoutes)
+app.use("/api/prescription", PrescriptionRoutes)
 app.use("/api/session", GeneralSessionRoutes)
 app.use("/api/comments", sessionCommentRoutes)
 app.use("/api/period-tracker",periodTrackerRoutes);
