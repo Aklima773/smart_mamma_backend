@@ -17,6 +17,7 @@ import { sessionCommentRoutes } from "./modules/sessinComment/sessionComment.rou
 import { periodTrackerRoutes } from "./modules/periodTracker/periodTracker.route";
 import { cycleIntelligenceRoutes } from "./modules/cycleintelligence/cycleintelligence.route";
 import { periodReminderRoutes } from "./modules/periodreminder/periodReminder.route";
+import { periodReportRoutes } from "./modules/periodReport/periodReport.route";
 
 
 
@@ -75,6 +76,8 @@ app.use("/api/comments", sessionCommentRoutes)
 app.use("/api/period-tracker",periodTrackerRoutes);
 app.use("/api/period-tracker",cycleIntelligenceRoutes);
 app.use("/api/period-tracker",periodReminderRoutes);
+// 11. Generate period tracking PDF report
+app.use("/api/period-tracker/reports",periodReportRoutes);
 
 app.use(notFound)
 
