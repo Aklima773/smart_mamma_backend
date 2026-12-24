@@ -2,7 +2,7 @@ import httpStatus from "http-status";
 import { IQuery } from "../../interfaces";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/AppError";
-import { ICreateSchedulePayload, IUpdateSchedulePayload } from "./schedule.interface";
+
 import { RequestUser } from "../../middlewares/auth";
 import { ScheduleWhereInput } from "../../../prisma/src/generated/prisma/models";
 import { ScheduleStatus } from "../../../prisma/src/generated/prisma/enums";
@@ -13,6 +13,7 @@ import {
     differenceInMinutes,
     isSameDay
 } from "date-fns";
+import { ICreateSchedulePayload, IUpdateSchedulePayload } from "./schedule.interface";
 
 
 

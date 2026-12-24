@@ -8,7 +8,6 @@ import { RequestUser } from "../../middlewares/auth";
 import {
   ICreateGeneralSessionPayload,
   ISessionFilter,
-  IUpdateGeneralSessionPayload,
 } from "./generalSession.interface";
 import { Prisma } from "../../../prisma/src/generated/prisma/client";
 

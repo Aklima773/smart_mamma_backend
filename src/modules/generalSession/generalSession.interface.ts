@@ -2,11 +2,10 @@ export interface ICreateGeneralSessionPayload {
   title: string;
   description?: string;
   importantPoints: string[];
-  category: GeneralSessionCategory;
-  // coupon auto-create during session creation
+  category: string;
   autoCreateCoupon?: boolean;
   couponMaxRedemptions?: number;
-  couponExpiresAt?: string; // ISO date string
+  couponExpiresAt?: string; 
   couponAllowedEmail?: string;
   customCouponCode?: string;
 }
@@ -15,11 +14,11 @@ export interface IUpdateGeneralSessionPayload {
   title?: string;
   description?: string;
   importantPoints?: string[];
-  category?: GeneralSessionCategory;
+  category?: string;
 }
 
 export interface ISessionFilter {
-  category?: GeneralSessionCategory;
+  category?: string;
   search?: string;
   page?: number;
   limit?: number;

@@ -142,15 +142,15 @@ enum SessionEnrollmentStatus {
   REVOKED
 }
 
-// enum GeneralSessionCategory {
-//   PREGNANCY
-//   POSTPARTUM
-//   BABY_CARE
-//   NUTRITION
-//   FITNESS
-//   MENTAL_HEALTH
-//   GENERAL
-// }
+enum GeneralSessionCategory {
+  PREGNANCY
+  POSTPARTUM
+  BABY_CARE
+  NUTRITION
+  FITNESS
+  MENTAL_HEALTH
+  GENERAL
+}
 
 // ...period tracking.. 
 enum PeriodBleeding {

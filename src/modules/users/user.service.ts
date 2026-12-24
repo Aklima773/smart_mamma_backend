@@ -743,7 +743,7 @@ const updateUserRoleStatusInDB = async (
 
         if (
           !specialist ||
-          specialist.verificationStatus !== "VERIFIED"
+          specialist.verificationStatus !== "APPROVED"
         ) {
           throw new AppError(
             httpStatus.BAD_REQUEST,
