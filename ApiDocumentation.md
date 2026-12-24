@@ -283,7 +283,156 @@ POST http://localhost:5000/api/comments/:commentId
 
 GET http://localhost:5000/api/comments/:sessionId
 
+
+Specialist Paid Schedule
+
+39. Create Schedule by specialist Doctor
+
+POST http://localhost:5000/api/schedule/create-schedule
+
 {
-    "sessionId":"fdd7c3ac-8c89-45c0-93d7-0d8d80f05266",
-    "content":"this is my 1st comment"
+  "startDateTime": "2026-12-18T09:00:00.000Z",
+  "endDateTime": "2026-12-18T11:00:00.000Z",
+  "meetingLink": "https://meet.google.com/abc-defg-hij"
 }
+
+40. get all schedule by user 
+
+GET http://localhost:5000/api/schedule/all-schedules
+
+41. Get Specialist schedule  by specialist 
+
+GET http://localhost:5000/api/schedule/my-schedules
+
+42. Get Todays Avialable schedule
+
+GET http://localhost:5000/api/schedule/todays-schedule?specialistId=e6acb6d8-51a4-420e-be2a-1f8a1e10bc81
+
+43. update schedule by specialist
+
+PATCH http://localhost:5000/api/schedule/update-schedule/0f858509-4161-4491-8776-6746a43e19c1
+
+{
+    "startDateTime": "2026-12-19T13:00:00.000Z",
+    "endDateTime": "2026-12-19T16:00:00.000Z",
+    "meetingLink": "https://meet.google.com/abc-defg-hij"
+}
+
+44. Published schedule by id
+
+PATCH http://localhost:5000/api/schedule/publish-schedule/266a6d28-f65d-40a6-bb5f-55c172f9ec92
+
+{
+    "startDateTime":"2026-12-19T09:00:00.000Z",
+    "endDateTime": "2026-12-19T14:00:00.000Z",
+    "meetingLink": "https://meet.google.com/abc-defg-hij"
+}
+
+43. Get Schedule by schedule id
+
+GET http://localhost:5000/api/schedule/266a6d28-f65d-40a6-bb5f-55c172f9ec92
+
+44. Delete Schedule ID
+
+DELETE http://localhost:5000/api/schedule/266a6d28-f65d-40a6-bb5f-55c172f9ec92
+
+Book Appointment
+
+45. Book Appointment
+
+POST http://localhost:5000/api/v1/appointment/book-appointment
+
+{
+  "scheduleId": "0f858509-4161-4491-8776-6746a43e19c1",
+  "specialistId": "e6acb6d8-51a4-420e-be2a-1f8a1e10bc81"
+}
+
+46. pay appointment by bikash
+
+POST http://localhost:5000/api/v1/appointment/pay-appointment
+
+{
+    "appointmentId": "c4965443-d3fa-431c-8c77-44978d1bdaf6"
+}
+
+47. Cancel Apoointment
+
+POST http://localhost:5000/api/v1/appointment/cancel-appointment
+
+{
+    "appointmentId":"744b975c-b169-4f94-8c46-b8bd322f7cf5"
+}
+
+48. Get my appointment by ID
+
+GET http://localhost:5000/api/v1/appointment/bc71967e-9534-4483-9161-0723cd93540e
+
+48. Get all appointment by Admin/SuperAdmin
+
+GET http://localhost:5000/api/v1/appointment/all-appointment
+
+49. Get appointment by specialist
+
+GET http://localhost:5000/api/v1/appointment/specialist-appointments
+
+50. Get user (my) appointment
+
+GET http://localhost:5000/api/v1/appointment/my-appointments
+
+51. Update appointment status by specialist
+
+PATCH http://localhost:5000/api/v1/appointment/update-status/c4965443-d3fa-431c-8c77-44978d1bdaf6
+
+{"status":"ONGOING"}
+
+Payment by bikas
+
+52. Get my Payments
+
+GET http://localhost:5000/api/payments/my-payments
+
+53. All my Payments
+
+GET http://localhost:5000/api/payments/all-payments
+
+54. Get Payments by id
+
+GET http://localhost:5000/api/payments/c70f15ce-f0eb-44e9-bc3f-0624a28375ee
+
+
+
+
+Prescription Generate and get on email
+
+55. create prescriptrion
+
+POST http://localhost:5000/api/prescription/create-prescription
+{
+  "appointmentId": "bc71967e-9534-4483-9161-0723cd93540e",
+  "findings": "Patient reports irregular menstrual cycles and fatigue. Lifestyle assessment completed.",
+  "medicines": [
+    {
+      "name": "Medicine Name 1",
+      "dosage": "1 tablet twice daily",
+      "duration": "7 days",
+      "instructions": "Take after meals"
+    },
+    {
+      "name": "Medicine Name 2",
+      "dosage": "1 tablet once daily",
+      "duration": "30 days",
+      "instructions": "Take in the morning"
+    },
+    {
+      "name": "Medicine Name 3",
+      "dosage": "As prescribed",
+      "duration": "5 days",
+      "instructions": ""
+    }
+  ]
+}
+
+56. Get Prescription
+
+GET http://localhost:5000/api/prescription/bc71967e-9534-4483-9161-0723cd93540e
+
