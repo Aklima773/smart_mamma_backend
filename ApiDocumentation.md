@@ -107,3 +107,107 @@ profileImage : file
 12.Get all Users by Admin/SuperAdmin
 
 GET http://localhost:5000/api/users/allusers
+
+
+Period Tracking 
+
+13.create period tracking Profile
+
+POST http://localhost:5000/api/period-tracker/setup
+
+{
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-05",
+  "ageAtSetup": 25,
+  "averageCycleLength": 28,
+  "averagePeriodLength": 5,
+  "reminderEnabled": true,
+  "emailReminderEnabled": true
+} 
+
+14. Get My Track
+
+GET http://localhost:5000/api/period-tracker/me
+
+15. Track Cycle
+
+POST http://localhost:5000/api/period-tracker/cycles
+
+{
+  "startDate": "2026-11-01",
+  "endDate": "2026-11-04",
+  "isUnusual": false,
+  "notes": "Regular period"
+}
+
+16. Get my Calender of tracking Cycle
+
+GET http://localhost:5000/api/period-tracker/calendar
+
+17. Get My Hitory
+
+GET http://localhost:5000/api/period-tracker/history
+
+18. Update my cycle
+
+PATCH http://localhost:5000/api/period-tracker/:cycleId
+
+{
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-05",
+  "ageAtSetup": 25,
+  "averageCycleLength": 28,
+  "averagePeriodLength": 5,
+  "reminderEnabled": true,
+  "emailReminderEnabled": true
+} 
+
+19.Crating Daily Log
+
+POST http://localhost:5000/api/period-tracker/daily-log
+
+{
+  "logDate": "2026-10-07",
+  "bleeding": "LIGHT",
+  "bleedingColor": "PINK",
+  "moods": [
+    "HAPPY",
+    "CALM"
+  ],
+  "symptoms": [
+    "HEADACHE",
+    "FATIGUE",
+    "BLOATING"
+  ],
+  "energyLevel": "LOW",
+  "sleepQuality": "GOOD",
+  "notes": "Feeling a little tired today"
+}
+
+20. Getting Daily Log Data by User
+
+GET http://localhost:5000/api/period-tracker/daily-log
+
+21. Get Insights Data of Cycles
+
+GET http://localhost:5000/api/period-tracker/insights
+
+22.Get Cycle Intelligence data
+
+GET http://localhost:5000/api/period-tracker/intelligence
+
+23. Get REminders FOr Tracking Cycle
+GET http://localhost:5000/api/period-tracker/reminders
+
+24.Tracking Reminder Settings
+
+PATCH http://localhost:5000/api/period-tracker/settings
+
+{
+  "reminderEnabled": true,
+  "emailReminderEnabled": true
+}
+
+25. Mark as Read REminder
+
+PATCH http://localhost:5000/api/period-tracker/reminders/:remindersId/read
