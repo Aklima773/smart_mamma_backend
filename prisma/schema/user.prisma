@@ -18,7 +18,6 @@ model User {
 
   profile       Profile?
   specialist    Specialist?
-  subscriptions Subscription[]
   appointments  Appointment[]
 
   sessionEnrollments SessionEnrollment[]
