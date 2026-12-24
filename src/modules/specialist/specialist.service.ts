@@ -5,14 +5,13 @@ import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/AppError";
 import { IApplyAsSpecialistPayload, IApproveSpecialistPayload, IUpdateSpecialistProfilePayload, IVerifySpecialistEmailPayload } from "./specialist.interface"
 import httpStatus  from 'http-status';
-import { Role } from "../../../prisma/src/generated/prisma";
 import config from "../../config";
 import { redisClient } from "../../lib/redis";
 import path from "node:path";
 import { transporter } from "../../lib/nodemailer";
 import crypto from "crypto";
 import { RequestUser } from "../../middlewares/auth";
-import { ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums";
+import { Role, ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums";
 import bcrypt from "bcryptjs";
 import { IQuery } from "../../interfaces";
 import { SpecialistWhereInput } from "../../../prisma/src/generated/prisma/models";
