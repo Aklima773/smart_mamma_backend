@@ -28,6 +28,15 @@ const getSpecialistAnalytics = catchAsync(async (req: Request, res: Response) =>
 	});
 });
 
+const getAdminAnalytics = catchAsync(async (req: Request, res: Response) => {
+	const result = await AnalyticsServices.getAdminAnalytics();
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Admin Analytics Retrieved Successfully",
+		data: result,
+	});
+});
 
 export const AnalyticsController = {
 	getUserAnalytics,
