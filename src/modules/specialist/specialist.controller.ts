@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync";
+import { catchAsync } from "../../utils/catchAsync.js";
 
-import { sendResponse } from "../../utils/sendResponse";
+import { sendResponse } from "../../utils/sendResponse.js";
 import  httpStatus  from 'http-status';
-import { SpecialistServices } from "./specialist.service";
-import { ApplyAsSpecialistValidationZodSchema } from "./specialist.validation";
-import { AppError } from "../../utils/AppError";
+import { SpecialistServices } from "./specialist.service.js";
+import { ApplyAsSpecialistValidationZodSchema } from "./specialist.validation.js";
+import { AppError } from "../../utils/AppError.js";
 
 
 const applyASSpecialist = catchAsync(

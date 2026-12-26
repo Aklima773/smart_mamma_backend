@@ -2,12 +2,12 @@
 import httpStatus from "http-status";
 import {
   IGeneratePeriodReportPayload,
-} from "./periodReport.interface";
-import { AppError } from "../../utils/AppError";
-import { prisma } from "../../lib/prisma";
-import { cloudinary } from "../../lib/cloudinary";
-import { transporter } from "../../lib/nodemailer";
-import { generatePeriodPDF } from "./periodReport.utils";
+} from "./periodReport.interface.js";
+import { AppError } from "../../utils/AppError.js";
+import { prisma } from "../../lib/prisma.js";
+import { cloudinary } from "../../lib/cloudinary.js";
+import { transporter } from "../../lib/nodemailer.js";
+import { generatePeriodPDF } from "./periodReport.utils.js";
 
 
 

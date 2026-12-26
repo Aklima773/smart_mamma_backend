@@ -1,10 +1,10 @@
 import bcrypt from "bcryptjs";
 import httpStatus from "http-status";
 
-import config from "../config";
-import { prisma } from "../lib/prisma";
-import { AppError } from "./AppError";
-import { Role, SpecialistVerificationStatus } from "../../prisma/src/generated/prisma/enums";
+import config from "../config/index.js";
+import { prisma } from "../lib/prisma.js";
+import { AppError } from "./AppError.js";
+import { Role, SpecialistVerificationStatus } from "../../prisma/src/generated/prisma/enums.js";
 
 export const seedSuperAdmin = async () => {
 	try {

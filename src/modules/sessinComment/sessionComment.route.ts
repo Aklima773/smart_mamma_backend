@@ -1,8 +1,8 @@
 
 import express from "express";
-import { sessionCommentController } from "./sessionComment.controller";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
+import { sessionCommentController } from "./sessionComment.controller.js";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
 const router = express.Router();
 
 

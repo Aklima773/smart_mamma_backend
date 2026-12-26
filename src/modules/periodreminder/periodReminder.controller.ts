@@ -2,12 +2,12 @@
 import { Request, Response } from "express";
 import httpStatus from "http-status";
 
-import { catchAsync } from "../../utils/catchAsync";
-import { sendResponse } from "../../utils/sendResponse";
-import { AppError } from "../../utils/AppError";
-import { RequestUser } from "../../middlewares/auth";
+import { catchAsync } from "../../utils/catchAsync.js";
+import { sendResponse } from "../../utils/sendResponse.js";
+import { AppError } from "../../utils/AppError.js";
+import { RequestUser } from "../../middlewares/auth.js";
 
-import { periodReminderService } from "./periodReminder.service";
+import { periodReminderService } from "./periodReminder.service.js";
 
 // Get logged-in user's reminders
 const getMyReminders = catchAsync(

@@ -1,23 +1,24 @@
 import { UploadApiResponse } from "cloudinary";
-import { cloudinary } from "../../lib/cloudinary";
+import { cloudinary } from "../../lib/cloudinary.js";
 import ejs from "ejs";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
-import { IApplyAsSpecialistPayload, IApproveSpecialistPayload, IUpdateSpecialistProfilePayload, IVerifySpecialistEmailPayload } from "./specialist.interface"
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { IApplyAsSpecialistPayload, IApproveSpecialistPayload, IUpdateSpecialistProfilePayload, IVerifySpecialistEmailPayload } from "./specialist.interface.js"
 import httpStatus  from 'http-status';
-import config from "../../config";
-import { redisClient } from "../../lib/redis";
+import config from "../../config/index.js";
+import { redisClient } from "../../lib/redis.js";
 import path from "node:path";
-import { transporter } from "../../lib/nodemailer";
+import { transporter } from "../../lib/nodemailer.js";
 import crypto from "crypto";
-import { RequestUser } from "../../middlewares/auth";
-import { Role, ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums";
+import { RequestUser } from "../../middlewares/auth.js";
+import { Role, ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums.js";
 import bcrypt from "bcryptjs";
-import { IQuery } from "../../interfaces";
-import { SpecialistWhereInput } from "../../../prisma/src/generated/prisma/models";
-import generateRandomPassword from "../../utils/randomPassword";
+
+import { SpecialistWhereInput } from "../../../prisma/src/generated/prisma/models.js";
+import generateRandomPassword from "../../utils/randomPassword.js";
 import { startOfDay } from "date-fns/startOfDay";
 import { addDays } from "date-fns/addDays";
+import { IQuery } from "../../interfaces/index.js";
 
 const applyAsSpecialist =async (payload: IApplyAsSpecialistPayload,
 	resume: Express.Multer.File | null,

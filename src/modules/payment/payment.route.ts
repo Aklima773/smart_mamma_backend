@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
-import { PaymentController } from "./payment.controller";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { PaymentController } from "./payment.controller.js";
 
 
 const router = Router();

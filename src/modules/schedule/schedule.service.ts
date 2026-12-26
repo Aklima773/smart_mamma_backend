@@ -1,11 +1,11 @@
 import httpStatus from "http-status";
-import { IQuery } from "../../interfaces";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
 
-import { RequestUser } from "../../middlewares/auth";
-import { ScheduleWhereInput } from "../../../prisma/src/generated/prisma/models";
-import { ScheduleStatus } from "../../../prisma/src/generated/prisma/enums";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+
+import { RequestUser } from "../../middlewares/auth.js";
+import { ScheduleWhereInput } from "../../../prisma/src/generated/prisma/models.js";
+import { ScheduleStatus } from "../../../prisma/src/generated/prisma/enums.js";
 import {
     isAfter,
     startOfDay,
@@ -13,7 +13,8 @@ import {
     differenceInMinutes,
     isSameDay
 } from "date-fns";
-import { ICreateSchedulePayload, IUpdateSchedulePayload } from "./schedule.interface";
+import { ICreateSchedulePayload, IUpdateSchedulePayload } from "./schedule.interface.js";
+import { IQuery } from "../../interfaces/index.js";
 
 
 

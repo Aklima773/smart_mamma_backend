@@ -1,18 +1,18 @@
-import config from "../../config";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
-import { jwtUtils } from "../../utils/jwt";
-import { IForgotPasswordPayload, IGoogleLoginPayload, ILoginUser, IResetPasswordPayload } from "./auth.interfce"
+import config from "../../config/index.js";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { jwtUtils } from "../../utils/jwt.js";
+import { IForgotPasswordPayload, IGoogleLoginPayload, ILoginUser, IResetPasswordPayload } from "./auth.interfce.js"
 import bcrypt from "bcryptjs";
 import jwt, { JwtPayload, SignOptions } from "jsonwebtoken"
 import  httpStatus  from 'http-status';
-import { AuthProvider, Role } from "../../../prisma/src/generated/prisma/enums";
-import { googleClient } from "../../lib/googleAuth";
+import { AuthProvider, Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { googleClient } from "../../lib/googleAuth.js";
 import { TokenPayload } from "google-auth-library";
-import { redisClient } from "../../lib/redis";
+import { redisClient } from "../../lib/redis.js";
 import crypto from "crypto"
-import { ActiveStatus } from './../../../prisma/src/generated/prisma/enums';
-import { transporter } from "../../lib/nodemailer";
+import { ActiveStatus } from './../../../prisma/src/generated/prisma/enums.js';
+import { transporter } from "../../lib/nodemailer.js";
 import ejs from "ejs";
 import path from "path";
 

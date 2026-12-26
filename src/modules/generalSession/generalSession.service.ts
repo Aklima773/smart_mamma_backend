@@ -1,15 +1,15 @@
 import slugify from "slugify";
 import { randomBytes } from "node:crypto";
 import httpStatus from "http-status";
-import { prisma } from "../../lib/prisma";
-import { cloudinary } from "../../lib/cloudinary";
-import { AppError } from "../../utils/AppError";
-import { RequestUser } from "../../middlewares/auth";
+import { prisma } from "../../lib/prisma.js";
+import { cloudinary } from "../../lib/cloudinary.js";
+import { AppError } from "../../utils/AppError.js";
+import { RequestUser } from "../../middlewares/auth.js";
 import {
   ICreateGeneralSessionPayload,
   ISessionFilter,
-} from "./generalSession.interface";
-import { Prisma } from "../../../prisma/src/generated/prisma/client";
+} from "./generalSession.interface.js";
+import { Prisma } from "../../../prisma/src/generated/prisma/client.js";
 
 
 const generateUniqueSlug = async (title: string) => {

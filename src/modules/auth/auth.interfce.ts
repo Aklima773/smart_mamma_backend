@@ -1,4 +1,4 @@
-import { Role } from "../../../prisma/src/generated/prisma/enums";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
 
 export interface ILoginUser{
 

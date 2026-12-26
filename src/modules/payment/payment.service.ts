@@ -1,10 +1,11 @@
 import httpStatus from "http-status";
-import { IQuery } from "../../interfaces";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
-import { RequestUser } from "../../middlewares/auth";
-import { PaymentWhereInput } from "../../../prisma/src/generated/prisma/models";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
+
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { RequestUser } from "../../middlewares/auth.js";
+import { PaymentWhereInput } from "../../../prisma/src/generated/prisma/models.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { IQuery } from "../../interfaces/index.js";
 
 const getMyPayments = async (query: IQuery, user: RequestUser) => {
 	const limit = query.limit ? Number(query.limit) : 10;

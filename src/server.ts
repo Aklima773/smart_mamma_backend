@@ -1,12 +1,12 @@
-import app from "./app";
+import app from "./app.js";
 import "dotenv/config";
-import { prisma } from "./lib/prisma";
-import config from "./config";
-import { redisClient } from "./lib/redis";
-import { transporter } from "./lib/nodemailer";
-import { seedSuperAdmin, seedTesterAdmin, seedTesterSpecialist } from "./utils/seed";
-import { deleteUnverifiedSpecialists } from "./lib/corn";
-import { startPeriodReminderCron } from "./modules/periodreminder/periodReminder.cron";
+import { prisma } from "./lib/prisma.js";
+import config from "./config/index.js";
+import { redisClient } from "./lib/redis.js";
+import { transporter } from "./lib/nodemailer.js";
+import { seedSuperAdmin, seedTesterAdmin, seedTesterSpecialist } from "./utils/seed.js";
+import { deleteUnverifiedSpecialists } from "./lib/corn.js";
+import { startPeriodReminderCron } from "./modules/periodreminder/periodReminder.cron.js";
 
  const PORT = config.port
 

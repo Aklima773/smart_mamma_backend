@@ -1,15 +1,15 @@
 
 import { NextFunction, Request, Response} from "express";   
 import httpStatus from "http-status";
-import { userService } from "./user.service";
-import { catchAsync } from "../../utils/catchAsync";
-import { sendResponse } from "../../utils/sendResponse";
+import { userService } from "./user.service.js";
+import { catchAsync } from "../../utils/catchAsync.js";
+import { sendResponse } from "../../utils/sendResponse.js";
 import  jwt  from "jsonwebtoken";
-import config from "../../config";
-import { jwtUtils } from "../../utils/jwt";
-import { prisma } from "../../lib/prisma";
-import { authService } from "../auth/auth.service";
-import { AppError } from "../../utils/AppError";
+import config from "../../config/index.js";
+import { jwtUtils } from "../../utils/jwt.js";
+import { prisma } from "../../lib/prisma.js";
+import { authService } from "../auth/auth.service.js";
+import { AppError } from "../../utils/AppError.js";
 
 
 const registerUser = catchAsync (async (req: Request, res: Response, next:NextFunction)=>{

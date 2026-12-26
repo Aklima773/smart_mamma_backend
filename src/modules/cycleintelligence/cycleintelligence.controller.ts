@@ -1,9 +1,9 @@
 
 import { NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
-import { catchAsync } from "../../utils/catchAsync";
-import { sendResponse } from "../../utils/sendResponse";
-import { cycleIntelligenceService } from "./cycleintelligence.service";
+import { catchAsync } from "../../utils/catchAsync.js";
+import { sendResponse } from "../../utils/sendResponse.js";
+import { cycleIntelligenceService } from "./cycleintelligence.service.js";
 
 
 const getCycleIntelligence = catchAsync(

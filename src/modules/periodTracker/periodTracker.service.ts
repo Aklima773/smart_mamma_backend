@@ -9,7 +9,7 @@ import {
   getPredictionConfidence,
   getTodayUTC,
   toDateOnly
-} from "./periodTracker.utils";
+} from "./periodTracker.utils.js";
 
 import {
   ICreateDailyLogPayload,
@@ -17,10 +17,10 @@ import {
   ICreatePeriodTrackerPayload,
   IUpdatePeriodCyclePayload,
   IUpdatePeriodSettingsPayload
-} from "./periodTracker.interface";
-import { AppError } from "../../utils/AppError";
-import { prisma } from "../../lib/prisma";
-import { RequestUser } from "../../middlewares/auth";
+} from "./periodTracker.interface.js";
+import { AppError } from "../../utils/AppError.js";
+import { prisma } from "../../lib/prisma.js";
+import { RequestUser } from "../../middlewares/auth.js";
 
 
 const validatePeriodDates = (

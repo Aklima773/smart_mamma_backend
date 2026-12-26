@@ -1,13 +1,13 @@
 import { NextFunction, Request, Response, Router } from "express";
-import { userController } from "./user.controller";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
+import { userController } from "./user.controller.js";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
 
-import { AuthValidation } from "../auth/auth.validation";
-import { userValidation } from "./user.validation";
-import { validateRequest } from "../../middlewares/validateRequest";
-import { authController } from "../auth/auth.controller";
-import { upload } from "../../lib/multer";
+import { AuthValidation } from "../auth/auth.validation.js";
+import { userValidation } from "./user.validation.js";
+import { validateRequest } from "../../middlewares/validateRequest.js";
+import { authController } from "../auth/auth.controller.js";
+import { upload } from "../../lib/multer.js";
 
 
 

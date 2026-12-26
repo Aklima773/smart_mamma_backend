@@ -1,8 +1,8 @@
 
 import { Router } from "express";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
-import { cycleIntelligenceController } from "./cycleintelligence.controller";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { cycleIntelligenceController } from "./cycleintelligence.controller.js";
 
 const router = Router();
 

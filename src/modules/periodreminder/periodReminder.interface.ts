@@ -1,4 +1,4 @@
-import { PeriodReminderType } from "../../../prisma/src/generated/prisma/enums";
+import { PeriodReminderType } from "../../../prisma/src/generated/prisma/enums.js";
 
 export interface IReminderContent {
   type: PeriodReminderType;

@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { GeneralSessionController } from "./generalSession.controller";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
-import { uploadSessionVideo } from "../../lib/multer";
+import { GeneralSessionController } from "./generalSession.controller.js";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { uploadSessionVideo } from "../../lib/multer.js";
 
 const router = Router();
 

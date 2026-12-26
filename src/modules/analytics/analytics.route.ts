@@ -1,8 +1,7 @@
 import { Router } from "express";
-
-import { AnalyticsController } from "./analytics.controller";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
+import { AnalyticsController } from "./analytics.controller.js";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
 
 const router = Router();
 

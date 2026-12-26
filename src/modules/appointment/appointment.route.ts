@@ -2,11 +2,11 @@ import { Router } from "express";
 import {
 	BookAppointmentValidationZodSchema,
 	UpdateAppointmentStatusValidationZodSchema,
-} from "./appointment.validation";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
-import { validateRequest } from "../../middlewares/validateRequest";
-import { AppointmentController } from "./appointment.controller";
+} from "./appointment.validation.js";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { validateRequest } from "../../middlewares/validateRequest.js";
+import { AppointmentController } from "./appointment.controller.js";
 
 const router = Router();
 

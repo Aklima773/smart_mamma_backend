@@ -1,4 +1,4 @@
-import { SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums";
+import { SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums.js";
 
 
 export interface IApplyAsSpecialistPayload {

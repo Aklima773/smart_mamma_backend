@@ -1,9 +1,9 @@
 
 import { Request, Response } from "express";
 import httpStatus from "http-status";
-import { sendResponse } from "../../utils/sendResponse";
+import { sendResponse } from "../../utils/sendResponse.js";
 
-import { sessionCommentService } from "./sessionComment.service";
+import { sessionCommentService } from "./sessionComment.service.js";
 
 
 

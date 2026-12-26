@@ -2,14 +2,14 @@ import { UploadApiResponse } from "cloudinary";
 import httpStatus from "http-status";
 import PDFDocument from "pdfkit";
 
-import config from "../../config";
-import { cloudinary } from "../../lib/cloudinary";
-import { transporter } from "../../lib/nodemailer";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
-import { RequestUser } from "../../middlewares/auth";
-import { AppointmentStatus, Role } from "../../../prisma/src/generated/prisma/enums";
-import { ICreatePrescriptionPayload } from "./prescription.interface";
+import config from "../../config/index.js";
+import { cloudinary } from "../../lib/cloudinary.js";
+import { transporter } from "../../lib/nodemailer.js";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { RequestUser } from "../../middlewares/auth.js";
+import { AppointmentStatus, Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { ICreatePrescriptionPayload } from "./prescription.interface.js";
 
 const createPrescription = async (
 	payload: ICreatePrescriptionPayload,

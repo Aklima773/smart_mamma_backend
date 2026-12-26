@@ -1,9 +1,9 @@
 
-import { prisma } from "../../lib/prisma";
-import config from "../../config";
+import { prisma } from "../../lib/prisma.js";
+import config from "../../config/index.js";
 import bcrypt from "bcryptjs";
 import httpStatus from "http-status";
-import { AppError } from "../../utils/AppError";
+import { AppError } from "../../utils/AppError.js";
 
 import {
   ProfilePayload,
@@ -12,21 +12,21 @@ import {
   UpdateUserPayload,
   UpdateUserRoleStatus,
   UpdateTrackingSettingsPayload,
-} from "./user.interface";
+} from "./user.interface.js";
 
 import {
   ActiveStatus,
   Role,
-} from "../../../prisma/src/generated/prisma/enums";
+} from "../../../prisma/src/generated/prisma/enums.js";
 
 import crypto from "crypto";
-import { redisClient } from "../../lib/redis";
+import { redisClient } from "../../lib/redis.js";
 import path from "path";
 import ejs from "ejs";
-import { transporter } from "../../lib/nodemailer";
-import { jwtUtils } from "../../utils/jwt";
+import { transporter } from "../../lib/nodemailer.js";
+import { jwtUtils } from "../../utils/jwt.js";
 import { SignOptions } from "jsonwebtoken";
-import { cloudinary } from "../../lib/cloudinary";
+import { cloudinary } from "../../lib/cloudinary.js";
 import type { UploadApiResponse } from "cloudinary";
 
 

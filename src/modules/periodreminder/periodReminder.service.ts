@@ -1,12 +1,12 @@
 
 import httpStatus from "http-status";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
-import { RequestUser } from "../../middlewares/auth";
-import { PeriodReminderChannel, PeriodReminderType } from "../../../prisma/src/generated/prisma/enums";
-import { sendPeriodReminderEmail } from "../../lib/periodReminder.email";
-import { average, calculateCycleLengths, getTodayUTC } from "../periodTracker/periodTracker.utils";
-import { IReminderContent } from "./periodReminder.interface";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { RequestUser } from "../../middlewares/auth.js";
+import { PeriodReminderChannel, PeriodReminderType } from "../../../prisma/src/generated/prisma/enums.js";
+import { sendPeriodReminderEmail } from "../../lib/periodReminder.email.js";
+import { average, calculateCycleLengths, getTodayUTC } from "../periodTracker/periodTracker.utils.js";
+import { IReminderContent } from "./periodReminder.interface.js";
 
 // ============================================
 // 1. DATE HELPERS

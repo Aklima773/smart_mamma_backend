@@ -1,4 +1,4 @@
-import { ActiveStatus, Role } from "../../../prisma/src/generated/prisma/enums";
+import { ActiveStatus, Role } from "../../../prisma/src/generated/prisma/enums.js";
 import {z} from "zod"
 
 

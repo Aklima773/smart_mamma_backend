@@ -1,9 +1,9 @@
 import { Router } from "express";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
-import { auth } from "../../middlewares/auth";
-import { validateRequest } from "../../middlewares/validateRequest";
-import { CreateScheduleValidationZodSchema, UpdateScheduleValidationZodSchema } from "./schedule.validation";
-import { ScheduleController } from "./schedule.controller";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
+import { auth } from "../../middlewares/auth.js";
+import { validateRequest } from "../../middlewares/validateRequest.js";
+import { CreateScheduleValidationZodSchema, UpdateScheduleValidationZodSchema } from "./schedule.validation.js";
+import { ScheduleController } from "./schedule.controller.js";
 
 
 const router = Router();

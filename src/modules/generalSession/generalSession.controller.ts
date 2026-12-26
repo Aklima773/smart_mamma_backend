@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
 import httpStatus from "http-status";
-import { createSessionValidation } from "./generalSession.validation";
-import { AppError } from "../../utils/AppError";
-import { GeneralSessionService } from "./generalSession.service";
-import { sendResponse } from "../../utils/sendResponse";
+import { createSessionValidation } from "./generalSession.validation.js";
+import { AppError } from "../../utils/AppError.js";
+import { GeneralSessionService } from "./generalSession.service.js";
+import { sendResponse } from "../../utils/sendResponse.js";
 
 const parseDataField = (req: Request) => {
   // frontend sends FormData: data = JSON string + files

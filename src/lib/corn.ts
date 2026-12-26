@@ -1,6 +1,6 @@
 
-import { prisma } from "./prisma";
-import { Role, SpecialistVerificationStatus } from "../../prisma/src/generated/prisma/enums";
+import { prisma } from "./prisma.js";
+import { Role, SpecialistVerificationStatus } from "../../prisma/src/generated/prisma/enums.js";
 import corn from "node-cron";
 
 

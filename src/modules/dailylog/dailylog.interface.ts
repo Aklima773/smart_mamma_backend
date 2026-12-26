@@ -1,4 +1,4 @@
-import { FlowIntensity, Mood, Symptom } from "../../../prisma/src/generated/prisma/enums";
+import { FlowIntensity, Mood, Symptom } from "../../../prisma/src/generated/prisma/enums.js";
 
 export interface CreateDailyLogPayload {
   date: string;

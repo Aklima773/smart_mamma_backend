@@ -1,19 +1,20 @@
-import config from "../../config"
-import getBkashIdToken from "../../lib/bkash"
+import config from "../../config/index.js"
+import getBkashIdToken from "../../lib/bkash.js"
 import  httpStatus  from 'http-status';
-import { prisma } from "../../lib/prisma";
-import { RequestUser } from "../../middlewares/auth";
-import { AppointmentStatus, PaymentStatus, Role, ScheduleStatus } from "../../../prisma/src/generated/prisma/enums";
-import { IBookAppointmentPayload, ICancelAppointmentPayload, IPayAppointmentPayload, IUpdateAppointmentStatusPayload } from "./appointment.interface";
-import { AppError } from "../../utils/AppError";
-import { transporter } from "../../lib/nodemailer";
+import { prisma } from "../../lib/prisma.js";
+import { RequestUser } from "../../middlewares/auth.js";
+import { AppointmentStatus, PaymentStatus, Role, ScheduleStatus } from "../../../prisma/src/generated/prisma/enums.js";
+import { IBookAppointmentPayload, ICancelAppointmentPayload, IPayAppointmentPayload, IUpdateAppointmentStatusPayload } from "./appointment.interface.js";
+import { AppError } from "../../utils/AppError.js";
+import { transporter } from "../../lib/nodemailer.js";
 import PDFDocument from "pdfkit";
-import { AppointmentWhereInput } from "../../../prisma/src/generated/prisma/models";
-import { IQuery } from "../../interfaces";
+import { AppointmentWhereInput } from "../../../prisma/src/generated/prisma/models.js";
+
 import { isBefore, isSameDay,
 	subHours,addMinutes
  } from "date-fns";
 import { randomUUID } from "node:crypto";
+import { IQuery } from "../../interfaces/index.js";
 
 
 
@@ -49,14 +50,6 @@ import { randomUUID } from "node:crypto";
 
 		const now = new Date();
 
-
-
-		// if (!isSameDay(now, schedule.startDateTime)) {
-		// 	throw new AppError(
-		// 		httpStatus.BAD_REQUEST,
-		// 		"This Schedule Is Not Available Today",
-		// 	);
-		// }
 
 		if (!isBefore(now, schedule.startDateTime)) {
 			throw new AppError(

@@ -1,8 +1,8 @@
 import httpStatus from "http-status";
-import { prisma } from "../../lib/prisma";
-import { AppError } from "../../utils/AppError";
-import { AppointmentStatus, PaymentStatus, ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums";
-import { RequestUser } from "../../middlewares/auth";
+import { prisma } from "../../lib/prisma.js";
+import { AppError } from "../../utils/AppError.js";
+import { AppointmentStatus, PaymentStatus, ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums.js";
+import { RequestUser } from "../../middlewares/auth.js";
 
 const getAdminAnalytics = async () => {
 	//total doctors

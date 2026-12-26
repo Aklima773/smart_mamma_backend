@@ -1,13 +1,13 @@
 
 import { Request, Response } from "express";
 import httpStatus from "http-status";
-import { periodReportService } from "./periodReport.service";
+import { periodReportService } from "./periodReport.service.js";
 import{
   IGeneratePeriodReportPayload,
-} from "./periodReport.interface";
-import { catchAsync } from "../../utils/catchAsync";
-import { AppError } from "../../utils/AppError";
-import { sendResponse } from "../../utils/sendResponse";
+} from "./periodReport.interface.js";
+import { catchAsync } from "../../utils/catchAsync.js";
+import { AppError } from "../../utils/AppError.js";
+import { sendResponse } from "../../utils/sendResponse.js";
 
 const generatePeriodReport = catchAsync(
   async (req: Request, res: Response) => {

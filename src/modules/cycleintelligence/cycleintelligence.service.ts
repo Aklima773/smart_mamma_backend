@@ -1,9 +1,9 @@
 
-import { prisma } from "../../lib/prisma";
-import { RequestUser } from "../../middlewares/auth";
-import { AppError } from "../../utils/AppError";
+import { prisma } from "../../lib/prisma.js";
+import { RequestUser } from "../../middlewares/auth.js";
+import { AppError } from "../../utils/AppError.js";
 import httpStatus from "http-status";
-import { average, calculateCycleLengths, calculatePeriodDuration, generateFuturePredictions, getPredictionConfidence, getTodayUTC } from "../periodTracker/periodTracker.utils";
+import { average, calculateCycleLengths, calculatePeriodDuration, generateFuturePredictions, getPredictionConfidence, getTodayUTC } from "../periodTracker/periodTracker.utils.js";
 
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;

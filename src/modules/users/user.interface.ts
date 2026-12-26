@@ -1,7 +1,7 @@
 import {
   ActiveStatus,
   Role,
-} from "../../../prisma/src/generated/prisma/enums";
+} from "../../../prisma/src/generated/prisma/enums.js";
 
 export interface ProfilePayload {
   profilePhoto?: string | null;

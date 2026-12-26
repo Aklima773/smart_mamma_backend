@@ -1,8 +1,8 @@
 
 import httpStatus from "http-status";
-import { AppError } from "../../utils/AppError";
-import { RequestUser } from "../../middlewares/auth";
-import { prisma } from "../../lib/prisma";
+import { AppError } from "../../utils/AppError.js";
+import { RequestUser } from "../../middlewares/auth.js";
+import { prisma } from "../../lib/prisma.js";
 
 
 

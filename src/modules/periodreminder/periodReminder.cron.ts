@@ -1,7 +1,7 @@
 
 import cron from "node-cron";
 
-import { periodReminderService } from "./periodReminder.service";
+import { periodReminderService } from "./periodReminder.service.js";
 
 export const startPeriodReminderCron = () => {
   const task = cron.schedule(

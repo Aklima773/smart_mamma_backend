@@ -1,6 +1,6 @@
 
 import PDFDocument from "pdfkit";
-import { IPeriodPDFData } from "./periodReport.interface";
+import { IPeriodPDFData } from "./periodReport.interface.js";
 
 
 

@@ -1,8 +1,8 @@
 
 import express from "express";
-import { periodTrackerController } from "./periodTracker.controller";
-import { auth } from "../../middlewares/auth";
-import { Role } from "../../../prisma/src/generated/prisma/enums";
+import { periodTrackerController } from "./periodTracker.controller.js";
+import { auth } from "../../middlewares/auth.js";
+import { Role } from "../../../prisma/src/generated/prisma/enums.js";
 
 const router = express.Router();
 
