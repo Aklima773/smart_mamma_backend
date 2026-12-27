@@ -13,7 +13,8 @@
     "start": "node dist/src/server.js",
     "stripe:webhook": "stripe listen --all-snapshot --forward-to localhost:5000/api/subscription/webhook",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "migrate": "prisma migrate dev"
+    "migrate": "prisma migrate dev",
+    "postinstall": "prisma generate --config=prisma7.config.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
