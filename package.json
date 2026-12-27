@@ -7,8 +7,9 @@
   "type": "module",
   "main": "sever.ts",
   "scripts": {
+  
     "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "prisma generate && tsc",
     "vercel-build": "prisma generate --config=prisma7.config.ts",
     "start": "node dist/src/server.js",
     "stripe:webhook": "stripe listen --all-snapshot --forward-to localhost:5000/api/subscription/webhook",

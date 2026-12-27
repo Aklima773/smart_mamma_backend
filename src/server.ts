@@ -1,5 +1,4 @@
 import app from "./app.js";
-import "dotenv/config";
 import { prisma } from "./lib/prisma.js";
 import config from "./config/index.js";
 import { redisClient } from "./lib/redis.js";
@@ -19,7 +18,7 @@ async function main(){
 
   await redisClient.connect();
 
-  await transporter.verify();
+//   await transporter.verify();
 
   await seedSuperAdmin();
 		await seedTesterAdmin();
