@@ -8,9 +8,7 @@ import { validateRequest } from "../../middlewares/validateRequest.js";
 
 const router = Router();
 
-router.post("/login",
-    
-    authController.loginUser)
+router.post("/login",authController.loginUser)
 router.post("/refresh-token", authController.refreshToken)
 router.post("/google", authController.googleLogin);
 router.post("/forgot-password",
@@ -18,5 +16,7 @@ router.post("/forgot-password",
      authController.forgotPassword);
 router.post("/reset-password", validateRequest(AuthValidation.ResetPasswordZodSchema),
  authController.resetPassword);
+
+ router.post("/logout", authController.logout)
 
 export const authRoutes = router; 

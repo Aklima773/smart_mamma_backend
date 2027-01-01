@@ -30,15 +30,19 @@ const bookAppointment = catchAsync (async (req: Request, res: Response, next:Nex
 
 const bookAppointmentCallback = catchAsync(
     async (req: Request, res: Response) => {
-        console.log("bKash Callback:", req.query);
+        console.log("========== BKASH CALLBACK ==========");
+        console.log("Query:", req.query);
+        console.log("Payment ID:", req.query.paymentID);
+        console.log("Status:", req.query.status);
 
         const { redirectUrl } =
             await appointmentService.bookAppointmentCallback(req.query);
 
+        console.log("Redirect URL:", redirectUrl);
+
         return res.redirect(redirectUrl);
     }
 );
-
 
 const payAppointment = catchAsync(async (req: Request, res: Response) => {
 	const payload = req.body;

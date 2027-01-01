@@ -11,5 +11,5 @@ export interface ICancelAppointmentPayload {
 
 export interface IUpdateAppointmentStatusPayload {
 	status: "ONGOING" | "COMPLETED";
-	// status: AppointmentStatus
+	
 }

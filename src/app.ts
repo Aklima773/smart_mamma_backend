@@ -30,14 +30,18 @@ import { PrescriptionRoutes } from "./modules/prescription/prescription.route.js
 
 const app : Application = express();
 
-app.use(cors({
-    origin : config.app_url,
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "https://smartmammafrontend.vercel.app",
+    ],
     credentials: true,
-}))
+  })
+);
 
 
 // const endpointSecret = config.stripe_webhook_secret
-
 
 
 app.use(express.json());
@@ -58,7 +62,7 @@ app.get("/test", async (req: Request, res: Response, next: NextFunction) => {
 
 		res.status(httpStatus.OK).json({
 			success: true,
-			message: "Welcome to PH Healthcare System Backend",
+			message: "Welcome to Smart Mamma Backend",
 			data: null,
 		});
 	} catch (error) {

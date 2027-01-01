@@ -112,7 +112,7 @@ const  refreshToken =async(refreshToken : string)=>{
     }
 
     const jwtPayload ={
-        id,
+        id: user.id,
         name: user.name,
         email: user.email,
         role : user.role
@@ -133,13 +133,15 @@ const  refreshToken =async(refreshToken : string)=>{
 const googleLogin = async (payload: IGoogleLoginPayload) => {
 	let googleIdTokenPayload: TokenPayload | null | undefined = null;
 
-    if (!config.google_client_id) {
-    throw new AppError(
-        httpStatus.INTERNAL_SERVER_ERROR,
-        "Google Client ID is not configured"
-    );
-}
+	// 1. Check Google Client ID configuration
+	if (!config.google_client_id) {
+		throw new AppError(
+			httpStatus.INTERNAL_SERVER_ERROR,
+			"Google Client ID is not configured",
+		);
+	}
 
+	// 2. Verify Google ID Token
 	try {
 		const ticket = await googleClient.verifyIdToken({
 			idToken: payload.idToken,
@@ -148,137 +150,203 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 
 		googleIdTokenPayload = ticket.getPayload();
 	} catch (error) {
-		console.log("Google ID Token Verification Failed", error);
+		console.error("Google ID Token Verification Failed:", error);
+
 		throw new AppError(
 			httpStatus.UNAUTHORIZED,
-			"Invalid Or Expired Google Id Token",
+			"Invalid Or Expired Google ID Token",
 		);
 	}
 
+	// 3. Validate Google Payload
 	if (!googleIdTokenPayload) {
 		throw new AppError(
 			httpStatus.UNAUTHORIZED,
-			"Invalid Or Expired Google Id Token",
+			"Invalid Or Expired Google ID Token",
 		);
 	}
 
 	if (!googleIdTokenPayload.email) {
-		throw new AppError(httpStatus.BAD_REQUEST, "Google Email Not Found");
+		throw new AppError(
+			httpStatus.BAD_REQUEST,
+			"Google Email Not Found",
+		);
 	}
+
 	if (!googleIdTokenPayload.name) {
 		throw new AppError(
 			httpStatus.BAD_REQUEST,
-			"Google Email User Name Not Found",
+			"Google User Name Not Found",
 		);
 	}
-// ifUserExistWithGoogleAuth
-	const ifPatientExistWithGoogleAuth = await prisma.user.findUnique({
+
+	if (!googleIdTokenPayload.sub) {
+		throw new AppError(
+			httpStatus.UNAUTHORIZED,
+			"Google User ID Not Found",
+		);
+	}
+
+	if (googleIdTokenPayload.email_verified !== true) {
+		throw new AppError(
+			httpStatus.FORBIDDEN,
+			"Google Email Is Not Verified",
+		);
+	}
+
+	// 4. Normalize Google Email
+	const googleEmail = googleIdTokenPayload.email.trim().toLowerCase();
+
+	// 5. Find existing account by UNIQUE email only
+	let user = await prisma.user.findUnique({
 		where: {
-			email: googleIdTokenPayload.email,
-			role: Role.USER,
-			googleId: googleIdTokenPayload.sub,
+			email: googleEmail,
 		},
 	});
 
-	let user = ifPatientExistWithGoogleAuth;
+	// 6. Existing account handling
+	if (user) {
+		// Only USER role can use Google user login
+		if (!user.role) {
+			throw new AppError(
+				httpStatus.FORBIDDEN,
+				"This account cannot use Google user login",
+			);
+		}
 
-	if (!ifPatientExistWithGoogleAuth) {
-		const ifPatientExistWithCredentials = await prisma.user.findUnique({
-			where: { 
-				email: googleIdTokenPayload.email,
-				role: Role.USER,
-				authProvider: AuthProvider.CREDENTIAL,
-			},
-		});
+		// Check deleted account
+		if (
+			user.isDeleted ||
+			user.activeStatus === ActiveStatus.DELETED
+		) {
+			throw new AppError(
+				httpStatus.FORBIDDEN,
+				"User Is Deleted",
+			);
+		}
 
-		if (ifPatientExistWithCredentials) {
-			if (!ifPatientExistWithCredentials.emailVerified) {
-				throw new AppError(httpStatus.FORBIDDEN, "Email Not Verified");
+		// Check suspended account
+		if (user.activeStatus === ActiveStatus.SUSPENDED) {
+			throw new AppError(
+				httpStatus.FORBIDDEN,
+				"User Is Blocked",
+			);
+		}
+
+		// 7. Existing Google account
+		if (user.googleId) {
+			if (user.googleId !== googleIdTokenPayload.sub) {
+				throw new AppError(
+					httpStatus.CONFLICT,
+					"This email is linked to another Google account",
+				);
 			}
 
-			if (ifPatientExistWithCredentials.activeStatus === ActiveStatus.SUSPENDED) {
-				throw new AppError(httpStatus.FORBIDDEN, "User Is Blocked");
-			}
+			// Same Google account: login continues.
+		}
 
-			if (
-				ifPatientExistWithCredentials.isDeleted ||
-				ifPatientExistWithCredentials.activeStatus === ActiveStatus.DELETED
-			) {
-				throw new AppError(httpStatus.FORBIDDEN, "User Is Deleted");
+		// 8. Existing credential account: link Google
+		else if (user.authProvider === AuthProvider.CREDENTIAL) {
+			if (!user.emailVerified) {
+				throw new AppError(
+					httpStatus.FORBIDDEN,
+					"Email Not Verified",
+				);
 			}
 
 			user = await prisma.user.update({
 				where: {
-					id: ifPatientExistWithCredentials.id,
+					id: user.id,
 				},
-
 				data: {
 					googleId: googleIdTokenPayload.sub,
 				},
 			});
 		} else {
-			// Google Register
-			user = await prisma.user.create({
-				data: {
-					name: googleIdTokenPayload.name,
-					email: googleIdTokenPayload.email,
-					role: Role.USER,
-					googleId: googleIdTokenPayload.sub,
-					authProvider: AuthProvider.GOOGLE,
-					emailVerified: true,
-					
-				},
-			});
-			const tempatePath = path.join(
+			throw new AppError(
+				httpStatus.CONFLICT,
+				"Account already exists with another authentication provider",
+			);
+		}
+	}
+
+	// 9. New Google registration
+	else {
+		user = await prisma.user.create({
+			data: {
+				name: googleIdTokenPayload.name,
+				email: googleEmail,
+				role: Role.USER,
+				googleId: googleIdTokenPayload.sub,
+				authProvider: AuthProvider.GOOGLE,
+				emailVerified: true,
+			},
+		});
+
+		// 10. Send welcome email to newly registered user
+		try {
+			const templatePath = path.join(
 				process.cwd(),
 				"src/templates/user-welcome-email.ejs",
 			);
 
-			const templateData = {
+			const html = await ejs.renderFile(templatePath, {
 				name: user.name,
-			};
-
-			const html = await ejs.renderFile(tempatePath, templateData);
+			});
 
 			await transporter.sendMail({
 				from: config.email_sender,
 				to: user.email,
 				subject: "Welcome To Smart Mamma System",
-				// text : `Your OTP is ${otp}`
-				// html: `<h1>Your OTP is ${otp}</h1>`
 				html,
 			});
+		} catch (error) {
+			// Email failure should not invalidate successful registration.
+			console.error("Google Welcome Email Failed:", error);
 		}
 	}
 
+	// 11. Final account validation
 	if (!user) {
-		throw new AppError(httpStatus.NOT_FOUND, "User Not Found");
+		throw new AppError(
+			httpStatus.NOT_FOUND,
+			"User Not Found",
+		);
 	}
 
 	if (user.activeStatus === ActiveStatus.SUSPENDED) {
-		throw new AppError(httpStatus.FORBIDDEN, "User Is Blocked");
+		throw new AppError(
+			httpStatus.FORBIDDEN,
+			"User Is Blocked",
+		);
 	}
 
-	if (user.isDeleted || user.activeStatus === ActiveStatus.DELETED) {
-		throw new AppError(httpStatus.FORBIDDEN, "User Is Deleted");
-	}
-	if(user.password === null && user.googleId !== null){
-		throw new Error("User Already Has Account Registered With Google. Try To Login With Google")
+	if (
+		user.isDeleted ||
+		user.activeStatus === ActiveStatus.DELETED
+	) {
+		throw new AppError(
+			httpStatus.FORBIDDEN,
+			"User Is Deleted",
+		);
 	}
 
+	// 12. Generate JWT payload
 	const jwtPayload = {
-		userId: user.id,
+		id: user.id,
 		name: user.name,
 		email: user.email,
 		role: user.role,
 	};
 
+	// 13. Generate access token
 	const accessToken = jwtUtils.createToken(
 		jwtPayload,
 		config.jwt_access_secret,
 		config.jwt_access_expires_in as SignOptions,
 	);
 
+	// 14. Generate refresh token
 	const refreshToken = jwtUtils.createToken(
 		jwtPayload,
 		config.jwt_refresh_secret,
@@ -290,6 +358,7 @@ const googleLogin = async (payload: IGoogleLoginPayload) => {
 		refreshToken,
 	};
 };
+
 
 const forgotPassword = async (payload: IForgotPasswordPayload) => {
 	const { email } = payload;

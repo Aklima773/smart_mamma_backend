@@ -1,5 +1,5 @@
 {
-  "name": "prisma-press-backend",
+  "name": "smart-mamma-backend",
   "version": "0.0.1",
   "description": "",
   "license": "ISC",
@@ -7,7 +7,6 @@
   "type": "module",
   "main": "sever.ts",
   "scripts": {
-  
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
     "vercel-build": "prisma generate --config=prisma7.config.ts",
@@ -46,6 +45,7 @@
     "cloudinary": "^2.11.0",
     "cross-env": "^10.1.0",
     "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
     "ejs": "^7.0.2",
     "express": "^5.2.1",
     "google-auth-library": "^11.3.4",

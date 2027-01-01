@@ -1,332 +1,410 @@
+
 import { UploadApiResponse } from "cloudinary";
 import { cloudinary } from "../../lib/cloudinary.js";
 import ejs from "ejs";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../utils/AppError.js";
-import { IApplyAsSpecialistPayload, IApproveSpecialistPayload, IUpdateSpecialistProfilePayload, IVerifySpecialistEmailPayload } from "./specialist.interface.js"
-import httpStatus  from 'http-status';
+import {
+    IApplyAsSpecialistPayload,
+    IApproveSpecialistPayload,
+    IUpdateSpecialistProfilePayload,
+    IVerifySpecialistEmailPayload,
+} from "./specialist.interface.js";
+import httpStatus from "http-status";
 import config from "../../config/index.js";
 import { redisClient } from "../../lib/redis.js";
 import path from "node:path";
 import { transporter } from "../../lib/nodemailer.js";
 import crypto from "crypto";
 import { RequestUser } from "../../middlewares/auth.js";
-import { Role, ScheduleStatus, SpecialistVerificationStatus } from "../../../prisma/src/generated/prisma/enums.js";
+import {
+    Role,
+    ScheduleStatus,
+    SpecialistVerificationStatus,
+} from "../../../prisma/src/generated/prisma/enums.js";
 import bcrypt from "bcryptjs";
-
 import { SpecialistWhereInput } from "../../../prisma/src/generated/prisma/models.js";
 import generateRandomPassword from "../../utils/randomPassword.js";
-import { startOfDay } from "date-fns/startOfDay";
-import { addDays } from "date-fns/addDays";
 import { IQuery } from "../../interfaces/index.js";
 
-const applyAsSpecialist =async (payload: IApplyAsSpecialistPayload,
-	resume: Express.Multer.File | null,
-	additionalFiles: Express.Multer.File[],
-)=>{
+// ======================================================
+// APPLY AS SPECIALIST
+// ======================================================
 
-      const isUserExists = await prisma.user.findUnique({
-		where: {
-			email: payload.user.email,
-		},
-	});
+const applyAsSpecialist = async (
+    payload: IApplyAsSpecialistPayload,
+    resume: Express.Multer.File | null,
+    additionalFiles: Express.Multer.File[],
+) => {
+    if (!payload?.user?.email || !payload?.user?.name || !payload?.specialist) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "Invalid user or specialist data",
+        );
+    }
 
-	if (!payload?.user?.email || !payload?.user?.name || !payload?.specialist) {
-    throw new AppError(
-        httpStatus.BAD_REQUEST,
-        "Invalid user or specialist data"
+    if (!resume) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "Resume is required",
+        );
+    }
+
+    const isUserExists = await prisma.user.findUnique({
+        where: {
+            email: payload.user.email,
+        },
+    });
+
+    if (isUserExists) {
+        throw new AppError(
+            httpStatus.CONFLICT,
+            "User Already Exists With This Email",
+        );
+    }
+
+    const resumeUploadResult = await new Promise<UploadApiResponse>(
+        (resolve, reject) => {
+            cloudinary.uploader
+                .upload_stream(
+                    {
+                        resource_type: "auto",
+                    },
+                    async (error, result) => {
+                        if (error) {
+                            return reject(error);
+                        }
+
+                        if (!result) {
+                            return reject(
+                                new AppError(
+                                    httpStatus.INTERNAL_SERVER_ERROR,
+                                    "No result returned from Cloudinary",
+                                ),
+                            );
+                        }
+
+                        resolve(result);
+                    },
+                )
+                .end(resume.buffer);
+        },
     );
-}
 
-if (!resume) {
-    throw new AppError(
-        httpStatus.BAD_REQUEST,
-        "Resume is required"
+    console.log({ resumeUploadResult });
+
+    const additionalFilesUploadResults = await Promise.all(
+        additionalFiles.map((file) => {
+            return new Promise<UploadApiResponse>((resolve, reject) => {
+                cloudinary.uploader
+                    .upload_stream(
+                        {
+                            resource_type: "auto",
+                        },
+                        async (error, result) => {
+                            if (error) {
+                                return reject(error);
+                            }
+
+                            if (!result) {
+                                return reject(
+                                    new Error("No result returned from Cloudinary"),
+                                );
+                            }
+
+                            resolve(result);
+                        },
+                    )
+                    .end(file.buffer);
+            });
+        }),
     );
-}
-	if (isUserExists) {
-		throw new AppError(
-			httpStatus.CONFLICT,
-			"User Already Exists With This Email",
-		);
-	}
 
-	const resumeUploadResult = await new Promise<UploadApiResponse >(
-		(resolve, reject) => {
-			cloudinary.uploader
-				.upload_stream(
-					{
-						resource_type: "auto",
-					},
+    console.log({ additionalFilesUploadResults });
 
-					async (error, result) => {
-						if (error) {
-							return reject(error);
-						}
+    const specialistApplication = await prisma.user.create({
+        data: {
+            ...payload.user,
+            role: Role.SPECIALIST,
+            needPasswordChange: true,
+            specialist: {
+                create: {
+                    name: payload.user.name,
+                    email: payload.user.email,
+                    ...payload.specialist,
+                    resume: resumeUploadResult.secure_url,
+                    resumePublicId: resumeUploadResult.public_id,
+                    additionalFiles: additionalFilesUploadResults.map((file) => ({
+                        url: file.secure_url,
+                        publicId: file.public_id,
+                    })),
+                },
+            },
+        },
+        include: {
+            specialist: true,
+        },
+    });
 
-						if (!result) {
-							return reject(
-								new AppError(
-									httpStatus.INTERNAL_SERVER_ERROR,
-									"No result returned from Cloudinary",
-								),
-							);
-						}
+    const expirationSeconds = 60 * 60;
 
-						resolve(result);
-					},
-				)
-				.end(resume?.buffer);
-		},
-	);
+    const otpKey = `specialist-application-otp:${payload.user.email}`;
+    const otpValue = crypto.randomInt(100000, 1000000).toString();
 
-	console.log({ resumeUploadResult });
+    if (config.node_env === "development") {
+        console.log(
+            `[dev] Specialist application OTP for ${payload.user.email}: ${otpValue}`,
+        );
+    }
 
-	const additionalFilesUploadResults = await Promise.all(
-		additionalFiles.map((file) => {
-			return new Promise<UploadApiResponse>((resolve, reject) => {
-				cloudinary.uploader
-					.upload_stream(
-						{
-							resource_type: "auto",
-						},
+    await redisClient.set(otpKey, otpValue, {
+        expiration: {
+            type: "EX",
+            value: expirationSeconds,
+        },
+    });
 
-						async (error, result) => {
-							if (error) {
-								return reject(error);
-							}
+    const templatePath = path.join(
+        process.cwd(),
+        "src/templates/registration-user-otp.ejs",
+    );
 
-							if (!result) {
-								return reject(new Error("No result returned from Cloudinary"));
-							}
+    const templateData = {
+        name: payload.user.name,
+        email: payload.user.email,
+        otp: otpValue,
+        expirationMinutes: expirationSeconds / 60,
+    };
 
-							resolve(result);
-						},
-					)
-					.end(file.buffer);
-			});
-		}),
-	);
+    const html = await ejs.renderFile(templatePath, templateData);
 
-	console.log({ additionalFilesUploadResults });
+    await transporter.sendMail({
+        from: config.email_sender,
+        to: payload.user.email,
+        subject: "Specialist Application - Email Verification",
+        html,
+    });
 
-const specialistApplication = await prisma.user.create({
-		data: {
-			...payload.user,
-			role: Role.SPECIALIST,
-			needPasswordChange: true,
-			specialist: {
-				create: {
-					name: payload.user.name,
-					email: payload.user.email,
-					...payload.specialist,
-					resume: resumeUploadResult.secure_url,
-					resumePublicId: resumeUploadResult.public_id,
-					additionalFiles: additionalFilesUploadResults.map((file) => ({
-						url: file.secure_url,
-						publicId: file.public_id,
-					})),
-				},
-			},
-		},
-
-		include: {
-			specialist: true,
-		},
-	});
-
-      
-	const expirationSeconds = 60 * 60;
-
-	const otpKey = `specialist-application-otp:${payload.user.email}`;
-	const otpValue = crypto.randomInt(100000, 1000000).toString();
-
-	if (config.node_env === "development")
-		console.log(
-			`[dev] Specialist application OTP for ${payload.user.email}: ${otpValue}`,
-		);
-
-	await redisClient.set(otpKey, otpValue, {
-		expiration: {
-			type: "EX",
-			value: expirationSeconds,
-		},
-	});
-
-	const tempatePath = path.join(
-		process.cwd(),
-		"src/templates/registration-user-otp.ejs",
-	);
-
-	const templateData = {
-		name: payload.user.name,
-		email: payload.user.email,
-		otp: otpValue,
-		expirationMinutes: expirationSeconds / 60,
-	};
-
-	const html = await ejs.renderFile(tempatePath, templateData);
-
-	await transporter.sendMail({
-		from: config.email_sender,
-		to: payload.user.email,
-		subject: "Specialist Application - Email Verification",
-		html,
-	});
-
-	return specialistApplication;
-
-};
-const verifySpecialistEmail = async (payload: IVerifySpecialistEmailPayload) => {
-	const otp = payload.otp;
-	const email = payload.email.trim().toLowerCase();
-
-	const existingUser = await prisma.user.findUnique({
-		where: { email, role: Role.SPECIALIST },
-	});
-
-	if (!existingUser) {
-		throw new AppError(
-			httpStatus.NOT_FOUND,
-			"Specialist Application Not Found. Please Apply Again.",
-		);
-	}
-
-	if (existingUser.emailVerified) {
-		throw new AppError(httpStatus.CONFLICT, "Email Already Verified");
-	}
-
-	const otpKey = `specialist-application-otp:${email}`;
-
-	const redisOtp = await redisClient.get(otpKey);
-
-	if (!redisOtp) {
-		throw new AppError(
-			httpStatus.BAD_REQUEST,
-			"OTP Expired. Your Application Window Has Closed, Please Apply Again.",
-		);
-	}
-
-	if (redisOtp !== otp) {
-		throw new AppError(httpStatus.BAD_REQUEST, "OTP Does Not Match");
-	}
-
-	await redisClient.del(otpKey);
-
-	const verifiedUser = await prisma.user.update({
-		where: { id: existingUser.id },
-		data: { emailVerified: true },
-		omit: { password: true },
-		include: { specialist: true },
-	});
-
-	return verifiedUser;
+    return specialistApplication;
 };
 
+// ======================================================
+// VERIFY SPECIALIST EMAIL
+// ======================================================
+
+const verifySpecialistEmail = async (
+    payload: IVerifySpecialistEmailPayload,
+) => {
+    const otp = payload.otp;
+    const email = payload.email.trim().toLowerCase();
+
+    const existingUser = await prisma.user.findUnique({
+        where: {
+            email,
+            role: Role.SPECIALIST,
+        },
+    });
+
+    if (!existingUser) {
+        throw new AppError(
+            httpStatus.NOT_FOUND,
+            "Specialist Application Not Found. Please Apply Again.",
+        );
+    }
+
+    if (existingUser.emailVerified) {
+        throw new AppError(
+            httpStatus.CONFLICT,
+            "Email Already Verified",
+        );
+    }
+
+    const otpKey = `specialist-application-otp:${email}`;
+
+    const redisOtp = await redisClient.get(otpKey);
+
+    if (!redisOtp) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "OTP Expired. Your Application Window Has Closed, Please Apply Again.",
+        );
+    }
+
+    if (redisOtp !== otp) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "OTP Does Not Match",
+        );
+    }
+
+    await redisClient.del(otpKey);
+
+    const verifiedUser = await prisma.user.update({
+        where: {
+            id: existingUser.id,
+        },
+        data: {
+            emailVerified: true,
+        },
+        omit: {
+            password: true,
+        },
+        include: {
+            specialist: true,
+        },
+    });
+
+    return verifiedUser;
+};
+
+// ======================================================
+// APPROVE SPECIALIST
+// ======================================================
 
 const approveSpecialist = async (
-	payload: IApproveSpecialistPayload,
-	reviewer: RequestUser,
+    payload: IApproveSpecialistPayload,
+    reviewer: RequestUser,
 ) => {
-	const { specialistId, verificationStatus, rejectionReason } = payload;
+    const {
+        specialistId,
+        verificationStatus,
+        rejectionReason,
+    } = payload;
 
-	const existingSpecialist = await prisma.specialist.findUnique({
-		where: { id: specialistId },
-		include: { user: true },
-	});
+    if (!specialistId) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "Specialist ID is required",
+        );
+    }
 
-	if (!existingSpecialist) {
-		throw new AppError(httpStatus.NOT_FOUND, "Specialist Application Not Found");
-	}
+    const existingSpecialist = await prisma.specialist.findUnique({
+        where: {
+            id: specialistId,
+        },
+        include: {
+            user: true,
+        },
+    });
 
-	if (existingSpecialist.isDeleted) {
-		throw new AppError(httpStatus.GONE, "Specialist Application Has Been Deleted");
-	}
+    if (!existingSpecialist) {
+        throw new AppError(
+            httpStatus.NOT_FOUND,
+            "Specialist Application Not Found",
+        );
+    }
 
-	if (!existingSpecialist.user.emailVerified) {
-		throw new AppError(
-			httpStatus.BAD_REQUEST,
-			"Specialist Has Not Verified Their Email Yet. Application Cannot Be Reviewed.",
-		);
-	}
+    if (existingSpecialist.isDeleted) {
+        throw new AppError(
+            httpStatus.GONE,
+            "Specialist Application Has Been Deleted",
+        );
+    }
 
-	if (existingSpecialist.verificationStatus !== SpecialistVerificationStatus.PENDING) {
-		throw new AppError(
-			httpStatus.CONFLICT,
-			`Specialist Application Has Already Been ${existingSpecialist.verificationStatus.toLowerCase()}`,
-		);
-	}
+    if (!existingSpecialist.user.emailVerified) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "Specialist Has Not Verified Their Email Yet. Application Cannot Be Reviewed.",
+        );
+    }
 
-	if (
-		verificationStatus === SpecialistVerificationStatus.REJECTED &&
-		!rejectionReason
-	) {
-		throw new AppError(
-			httpStatus.BAD_REQUEST,
-			"Rejection Reason Is Required When Rejecting A Doctor Application",
-		);
-	}
+    if (
+        existingSpecialist.verificationStatus !==
+        SpecialistVerificationStatus.PENDING
+    ) {
+        throw new AppError(
+            httpStatus.CONFLICT,
+            `Specialist Application Has Already Been ${existingSpecialist.verificationStatus.toLowerCase()}`,
+        );
+    }
 
-	const isApproved = verificationStatus === SpecialistVerificationStatus.APPROVED;
+    if (
+        verificationStatus === SpecialistVerificationStatus.REJECTED &&
+        !rejectionReason
+    ) {
+        throw new AppError(
+            httpStatus.BAD_REQUEST,
+            "Rejection Reason Is Required When Rejecting A Doctor Application",
+        );
+    }
 
-	const randomSpecialistPassword = isApproved
-		? generateRandomPassword()
-		: undefined;
+    const isApproved =
+        verificationStatus === SpecialistVerificationStatus.APPROVED;
 
-	if (config.node_env === "development" && randomSpecialistPassword) {
-		console.log(`[dev] Random Password plain text: ${randomSpecialistPassword}`);
-	}
+    const randomSpecialistPassword = isApproved
+        ? generateRandomPassword()
+        : undefined;
 
-	const hashedPassword = randomSpecialistPassword
-		? await bcrypt.hash(randomSpecialistPassword, Number(config.bcrypt_salt_rounds))
-		: undefined;
+    if (config.node_env === "development" && randomSpecialistPassword) {
+        console.log(
+            `[dev] Random Password plain text: ${randomSpecialistPassword}`,
+        );
+    }
 
-	const updatedSpecialist = await prisma.specialist.update({
-		where: { id: specialistId },
-		data: {
-			verificationStatus,
-			rejectionReason:
-				verificationStatus === SpecialistVerificationStatus.REJECTED
-					? rejectionReason
-					: null,
-			reviewedBy: reviewer.id,
-			reviewedAt: new Date(),
-			...(hashedPassword
-				? { user: { update: { password: hashedPassword } } }
-				: {}),
-		},
-	});
+    const hashedPassword = randomSpecialistPassword
+        ? await bcrypt.hash(
+            randomSpecialistPassword,
+            Number(config.bcrypt_salt_rounds),
+        )
+        : undefined;
 
+    const updatedSpecialist = await prisma.specialist.update({
+        where: {
+            id: specialistId,
+        },
+        data: {
+            verificationStatus,
+            rejectionReason:
+                verificationStatus === SpecialistVerificationStatus.REJECTED
+                    ? rejectionReason
+                    : null,
+            reviewedBy: reviewer.id,
+            reviewedAt: new Date(),
 
-	const tempatePath = path.join(
-		process.cwd(),
-		`src/templates/${
-			isApproved
-				? "specialist-application-approved.ejs"
-				: "specialist-application-rejected.ejs"
-		}`,
-	);
+            ...(hashedPassword
+                ? {
+                    user: {
+                        update: {
+                            password: hashedPassword,
+                        },
+                    },
+                }
+                : {}),
+        },
+    });
 
-	const templateData = {
-		name: updatedSpecialist.name,
-		reason: updatedSpecialist.rejectionReason,
-		password: isApproved ? randomSpecialistPassword : undefined,
-	};
+    const templatePath = path.join(
+        process.cwd(),
+        `src/templates/${
+            isApproved
+                ? "specialist-application-approved.ejs"
+                : "specialist-application-rejected.ejs"
+        }`,
+    );
 
-	const html = await ejs.renderFile(tempatePath, templateData);
+    const templateData = {
+        name: updatedSpecialist.name,
+        reason: updatedSpecialist.rejectionReason,
+        password: isApproved ? randomSpecialistPassword : undefined,
+    };
 
-	await transporter.sendMail({
-		from: config.email_sender,
-		to: updatedSpecialist.email,
-		subject: isApproved
-			? "Your specialist Application Has Been Approved"
-			: "Your specialist Application Has Been Rejected",
-		html,
-	});
+    const html = await ejs.renderFile(templatePath, templateData);
 
-	return updatedSpecialist;
+    await transporter.sendMail({
+        from: config.email_sender,
+        to: existingSpecialist.user.email,
+        subject: isApproved
+            ? "Your specialist Application Has Been Approved"
+            : "Your specialist Application Has Been Rejected",
+        html,
+    });
+
+    return updatedSpecialist;
 };
 
+// ======================================================
+// GET ALL SPECIALISTS (ADMIN)
+// ======================================================
 
 const getAllSpecialist = async (query: IQuery) => {
     const limit = query.limit ? Number(query.limit) : 10;
@@ -338,7 +416,6 @@ const getAllSpecialist = async (query: IQuery) => {
 
     const andConditions: SpecialistWhereInput[] = [];
 
-    // Search
     if (query.searchTerm) {
         andConditions.push({
             OR: [
@@ -370,7 +447,6 @@ const getAllSpecialist = async (query: IQuery) => {
         });
     }
 
-    // Filtering
     if (query.specialization) {
         andConditions.push({
             specialization: {
@@ -405,7 +481,9 @@ const getAllSpecialist = async (query: IQuery) => {
         });
     }
 
-    andConditions.push({ isDeleted: false });
+    andConditions.push({
+        isDeleted: false,
+    });
 
     const allSpecialist = await prisma.specialist.findMany({
         where: {
@@ -445,242 +523,345 @@ const getAllSpecialist = async (query: IQuery) => {
     };
 };
 
-
+// ======================================================
+// UPDATE SPECIALIST PROFILE
+// ======================================================
 
 const updateSpecialistProfile = async (
-	payload: IUpdateSpecialistProfilePayload,
-	user: RequestUser,
+    payload: IUpdateSpecialistProfilePayload,
+    user: RequestUser,
 ) => {
-	const existingSpecialist = await prisma.specialist.findUnique({
-		where: { userId: user.id },
-	});
+    const existingSpecialist = await prisma.specialist.findUnique({
+        where: {
+            userId: user.id,
+        },
+    });
 
-	if (!existingSpecialist) {
-		throw new AppError(httpStatus.NOT_FOUND, "Specialist Profile Not Found");
-	}
+    if (!existingSpecialist) {
+        throw new AppError(
+            httpStatus.NOT_FOUND,
+            "Specialist Profile Not Found",
+        );
+    }
 
-	const updatedSpecialist = await prisma.specialist.update({
-		where: { id: existingSpecialist.id },
-		data: payload,
-	});
+    const updatedSpecialist = await prisma.specialist.update({
+        where: {
+            id: existingSpecialist.id,
+        },
+        data: payload,
+    });
 
-	// syncSpecialistEmbedding(updatedSpecialist.id);
+    // syncSpecialistEmbedding(updatedSpecialist.id);
 
-	return updatedSpecialist;
+    return updatedSpecialist;
 };
 
+// ======================================================
+// GET AVAILABLE SPECIALISTS BY TODAY'S SCHEDULE
+// BANGLADESH TIMEZONE: ASIA/DHAKA (UTC+6)
+// ======================================================
 
-const getAvailableSpecialistByTodaysSchedule = async (query: IQuery) => {
-	const limit = query.limit ? Number(query.limit) : 10;
-	const page = query.page ? Number(query.page) : 1;
-	const skip = (page - 1) * limit;
-	const sortBy = query.sortBy ? query.sortBy : "createdAt";
-	const sortOrder = query.sortOrder ? query.sortOrder : "desc";
+const getAvailableSpecialistByTodaysSchedule = async (
+    query: IQuery,
+) => {
+    const limit = query.limit ? Number(query.limit) : 10;
+    const page = query.page ? Number(query.page) : 1;
+    const skip = (page - 1) * limit;
 
-	const now = new Date();
-	const startOfToday = startOfDay(now);
-	const startOfTomorrow = addDays(startOfToday, 1);
+    const sortBy = query.sortBy || "createdAt";
+    const sortOrder = query.sortOrder || "desc";
 
+    // Bangladesh timezone offset (UTC+6)
+    const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
 
+    // Current UTC timestamp
+    const now = new Date();
 
-	const andConditions: SpecialistWhereInput[] = [
-		{ isDeleted: false },
-		{ verificationStatus: SpecialistVerificationStatus.APPROVED },
-		{
-			schedules: {
-				some: {
-					isDeleted: false,
-					status: ScheduleStatus.PUBLISHED,
-					availableSlots: { gt: 0 },
-					startDateTime: {
-						gte: startOfToday,
-						lt: startOfTomorrow,
-					},
-					endDateTime: { gt: now },
-				},
-			},
-		},
-	];
+    // Get current Bangladesh date
+    const bdNow = new Date(
+        now.getTime() + BD_OFFSET_MS,
+    );
 
-	if (query.searchTerm) {
-		andConditions.push({
-			OR: [
-				{ name: { contains: query.searchTerm, mode: "insensitive" } },
-				{ specialization: { contains: query.searchTerm, mode: "insensitive" } },
-			],
-		});
-	}
+    // Bangladesh today's midnight converted to UTC
+    const startOfToday = new Date(
+        Date.UTC(
+            bdNow.getUTCFullYear(),
+            bdNow.getUTCMonth(),
+            bdNow.getUTCDate(),
+        ) - BD_OFFSET_MS,
+    );
 
-	if (query.specialization) {
-		andConditions.push({
-			specialization: { equals: query.specialization, mode: "insensitive" },
-		});
-	}
+    // Bangladesh tomorrow's midnight converted to UTC
+    const startOfTomorrow = new Date(
+        startOfToday.getTime() + 24 * 60 * 60 * 1000,
+    );
 
-	const availableSpecialist = await prisma.specialist.findMany({
-		where: {
-			AND: andConditions,
-		},
+    // Shared schedule filter
+    const scheduleWhere = {
+        isDeleted: false,
+        status: ScheduleStatus.PUBLISHED,
+        availableSlots: {
+            gt: 0,
+        },
+        startDateTime: {
+            gte: startOfToday,
+            lt: startOfTomorrow,
+        },
+      
+    };
 
-		take: limit,
-		skip,
+    const andConditions: SpecialistWhereInput[] = [
+        {
+            isDeleted: false,
+        },
+        {
+            verificationStatus: SpecialistVerificationStatus.APPROVED,
+        },
+        {
+            schedules: {
+                some: scheduleWhere,
+            },
+        },
+    ];
 
-		orderBy: {
-			[sortBy]: sortOrder,
-		},
+    if (query.searchTerm) {
+        andConditions.push({
+            OR: [
+                {
+                    name: {
+                        contains: query.searchTerm,
+                        mode: "insensitive",
+                    },
+                },
+                {
+                    specialization: {
+                        contains: query.searchTerm,
+                        mode: "insensitive",
+                    },
+                },
+            ],
+        });
+    }
 
-		select: {
-			id: true,
-			name: true,
-			specialization: true,
-			licenseNumber: true,
-			qualifications: true,
-			experienceYears: true,
-			bio: true,
-			consultationFee: true,
-			createdAt: true,
-			schedules: {
-				where: {
-					isDeleted: false,
-					status: ScheduleStatus.PUBLISHED,
-					availableSlots: { gt: 0 },
-					startDateTime: {
-						gte: startOfToday,
-						lt: startOfTomorrow,
-					},
-					endDateTime: { gt: now },
-				},
-				orderBy: { startDateTime: "asc" },
-				select: {
-					id: true,
-					startDateTime: true,
-					endDateTime: true,
-					availableSlots: true,
-					totalSlots: true,
-				},
-			},
-		},
-	});
+    if (query.specialization) {
+        andConditions.push({
+            specialization: {
+                equals: query.specialization,
+                mode: "insensitive",
+            },
+        });
+    }
 
-	const totalAvailableSpecialistCount = await prisma.specialist.count({
-		where: { AND: andConditions },
-	});
+    const availableSpecialist = await prisma.specialist.findMany({
+        where: {
+            AND: andConditions,
+        },
 
-	return {
-		data: availableSpecialist,
-		meta: {
-			page,
-			limit,
-			total: totalAvailableSpecialistCount,
-			totalPages: Math.ceil(totalAvailableSpecialistCount / limit),
-		},
-	};
+        take: limit,
+        skip,
+
+        orderBy: {
+            [sortBy]: sortOrder,
+        },
+
+        select: {
+            id: true,
+            name: true,
+            specialization: true,
+            licenseNumber: true,
+            qualifications: true,
+            experienceYears: true,
+            bio: true,
+            consultationFee: true,
+            createdAt: true,
+
+            schedules: {
+                where: scheduleWhere,
+
+                orderBy: {
+                    startDateTime: "asc",
+                },
+
+                select: {
+                    id: true,
+                    startDateTime: true,
+                    endDateTime: true,
+                    availableSlots: true,
+                    totalSlots: true,
+                },
+            },
+        },
+    });
+
+    const totalAvailableSpecialistCount =
+        await prisma.specialist.count({
+            where: {
+                AND: andConditions,
+            },
+        });
+
+    return {
+        data: availableSpecialist,
+        meta: {
+            page,
+            limit,
+            total: totalAvailableSpecialistCount,
+            totalPages: Math.ceil(
+                totalAvailableSpecialistCount / limit,
+            ),
+        },
+    };
 };
 
-const getAllSpecialistListPublic = async (query: IQuery) => {
-	const limit = query.limit ? Number(query.limit) : 10;
-	const page = query.page ? Number(query.page) : 1;
-	const skip = (page - 1) * limit;
-	const sortBy = query.sortBy ? query.sortBy : "createdAt";
-	const sortOrder = query.sortOrder ? query.sortOrder : "desc";
+// ======================================================
+// GET ALL PUBLIC SPECIALISTS
+// ======================================================
 
-	const andConditions: SpecialistWhereInput[] = [
-		{ isDeleted: false },
-		{ verificationStatus: SpecialistVerificationStatus.APPROVED },
-	];
+const getAllSpecialistListPublic = async (
+    query: IQuery,
+) => {
+    const limit = query.limit ? Number(query.limit) : 10;
+    const page = query.page ? Number(query.page) : 1;
+    const skip = (page - 1) * limit;
 
-	if (query.searchTerm) {
-		andConditions.push({
-			OR: [
-				{ name: { contains: query.searchTerm, mode: "insensitive" } },
-				{ specialization: { contains: query.searchTerm, mode: "insensitive" } },
-				{ qualifications: { contains: query.searchTerm, mode: "insensitive" } },
-			],
-		});
-	}
+    const sortBy = query.sortBy || "createdAt";
+    const sortOrder = query.sortOrder || "desc";
 
-	if (query.specialization) {
-		andConditions.push({
-			specialization: { equals: query.specialization, mode: "insensitive" },
-		});
-	}
+    const andConditions: SpecialistWhereInput[] = [
+        {
+            isDeleted: false,
+        },
+        {
+            verificationStatus: SpecialistVerificationStatus.APPROVED,
+        },
+    ];
 
-	const allSpecialists = await prisma.specialist.findMany({
-		where: {
-			AND: andConditions,
-		},
+    if (query.searchTerm) {
+        andConditions.push({
+            OR: [
+                {
+                    name: {
+                        contains: query.searchTerm,
+                        mode: "insensitive",
+                    },
+                },
+                {
+                    specialization: {
+                        contains: query.searchTerm,
+                        mode: "insensitive",
+                    },
+                },
+                {
+                    qualifications: {
+                        contains: query.searchTerm,
+                        mode: "insensitive",
+                    },
+                },
+            ],
+        });
+    }
 
-		take: limit,
-		skip,
+    if (query.specialization) {
+        andConditions.push({
+            specialization: {
+                equals: query.specialization,
+                mode: "insensitive",
+            },
+        });
+    }
 
-		orderBy: {
-			[sortBy]: sortOrder,
-		},
+    const allSpecialists = await prisma.specialist.findMany({
+        where: {
+            AND: andConditions,
+        },
 
-		select: {
-			id: true,
-			name: true,
-			specialization: true,
-			licenseNumber: true,
-			qualifications: true,
-			experienceYears: true,
-			bio: true,
-			consultationFee: true,
-			createdAt: true,
-		},
-	});
+        take: limit,
+        skip,
 
-	const totalSpecialistCount = await prisma.specialist.count({
-		where: { AND: andConditions },
-	});
+        orderBy: {
+            [sortBy]: sortOrder,
+        },
 
-	return {
-		data: allSpecialists,
-		meta: {
-			page,
-			limit,
-			total: totalSpecialistCount,
-			totalPages: Math.ceil(totalSpecialistCount / limit),
-		},
-	};
+        select: {
+            id: true,
+            name: true,
+            specialization: true,
+            licenseNumber: true,
+            qualifications: true,
+            experienceYears: true,
+            bio: true,
+            consultationFee: true,
+            createdAt: true,
+        },
+    });
+
+    const totalSpecialistCount = await prisma.specialist.count({
+        where: {
+            AND: andConditions,
+        },
+    });
+
+    return {
+        data: allSpecialists,
+        meta: {
+            page,
+            limit,
+            total: totalSpecialistCount,
+            totalPages: Math.ceil(
+                totalSpecialistCount / limit,
+            ),
+        },
+    };
 };
 
-const getSingleSpecialistPublicProfile = async (specialistId: string) => {
-	const specialist = await prisma.specialist.findUnique({
-		where: {
-			id: specialistId,
-			isDeleted: false,
-			verificationStatus: SpecialistVerificationStatus.APPROVED,
-		},
-		select: {
-			id: true,
-			name: true,
-			specialization: true,
-			licenseNumber: true,
-			qualifications: true,
-			experienceYears: true,
-			bio: true,
-			consultationFee: true,
-			createdAt: true,
-		},
-	});
+// ======================================================
+// GET SINGLE SPECIALIST PUBLIC PROFILE
+// ======================================================
 
-	if (!specialist) {
-		throw new AppError(httpStatus.NOT_FOUND, "Specialist Not Found");
-	}
+const getSingleSpecialistPublicProfile = async (
+    specialistId: string,
+) => {
+    const specialist = await prisma.specialist.findUnique({
+        where: {
+            id: specialistId,
+            isDeleted: false,
+            verificationStatus: SpecialistVerificationStatus.APPROVED,
+        },
 
-	return specialist;
+        select: {
+            id: true,
+            name: true,
+            specialization: true,
+            licenseNumber: true,
+            qualifications: true,
+            experienceYears: true,
+            bio: true,
+            consultationFee: true,
+            createdAt: true,
+        },
+    });
+
+    if (!specialist) {
+        throw new AppError(
+            httpStatus.NOT_FOUND,
+            "Specialist Not Found",
+        );
+    }
+
+    return specialist;
 };
 
+// ======================================================
+// EXPORT SERVICES
+// ======================================================
 
-
-export const SpecialistServices ={
-      applyAsSpecialist,
-	  verifySpecialistEmail,
-	  approveSpecialist,
-	  getAllSpecialist,
-	  updateSpecialistProfile,
-	getAvailableSpecialistByTodaysSchedule,
-	getAllSpecialistListPublic,
-	getSingleSpecialistPublicProfile,
-}
+export const SpecialistServices = {
+    applyAsSpecialist,
+    verifySpecialistEmail,
+    approveSpecialist,
+    getAllSpecialist,
+    updateSpecialistProfile,
+    getAvailableSpecialistByTodaysSchedule,
+    getAllSpecialistListPublic,
+    getSingleSpecialistPublicProfile,
+};

@@ -30,10 +30,10 @@ const registerUser = catchAsync (async (req: Request, res: Response, next:NextFu
 
 const getMyProfile = catchAsync (async (req: Request, res: Response, next:NextFunction)=>{
 
-     const userId = req.user!.id;
+     const id = req.user!.id;
 
         const result = await userService.getMyProfileFromDB(
-            userId
+            id
         );
 
     sendResponse(res, {

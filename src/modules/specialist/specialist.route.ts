@@ -29,7 +29,7 @@ router.post(
 	"/apply-as-specialist/verify-email",
 	SpecialistController.verifySpecialistEmail,
 );
-router.post(
+router.patch(
 	"/approve-specialist",
 	auth(Role.ADMIN, Role.SUPER_ADMIN),
 	SpecialistController.approveSpecialist,

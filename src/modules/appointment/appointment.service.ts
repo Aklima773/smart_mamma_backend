@@ -59,7 +59,7 @@ import { IQuery } from "../../interfaces/index.js";
 		}
 	
 
-		const existingAppointment = await prisma.appointment.findFirst({
+		const existingAppointment = await tx.appointment.findFirst({
 			where: {
 				userId: user.id,
 				scheduleId: schedule.id,
@@ -108,15 +108,7 @@ import { IQuery } from "../../interfaces/index.js";
 
 		const amount = schedule.specialist.consultationFee.toString();
 
-		console.log("Payload:", payload);
 
-console.log("Patient ID:", user.id);
-
-console.log("Schedule ID:", schedule.id);
-
-console.log("Schedule Specialist ID:", schedule.specialistId);
-
-console.log("Payload Specialist ID:", payload.specialistId);
 
      const appointment = await tx.appointment.create({
 
@@ -149,7 +141,9 @@ console.log("Payload Specialist ID:", payload.specialistId);
      const callbackURL =
     `${config.bkash_callback_url}/appointment/book-appointment/payment/callback`;
 
-    console.log("Callback URL:", callbackURL);
+   ;
+
+
     const merchantInvoiceNumber = randomUUID();
     const bkashCreatePaymentResponse = await fetch(`${config.bkash_base_url}/tokenized/checkout/create`,{
         method:"POST",
@@ -198,7 +192,7 @@ if (
 
 await tx.payment.create({
   data: {
-    merchantInvoiceNumber: createResult.merchantInvoiceNumber,
+    merchantInvoiceNumber,
     appointmentId: appointment.id,
     amount,
     gatewayResponse: createResult,
@@ -307,7 +301,7 @@ if (
 
 await prisma.payment.create({
   data: {
-    merchantInvoiceNumber: createResult.merchantInvoiceNumber,
+    merchantInvoiceNumber,
     appointmentId: existingAppointment.id,
     amount: amount,
     gatewayResponse: createResult,
@@ -323,27 +317,39 @@ return {
 
 
 const bookAppointmentCallback = async (
-  query: Record<string, any>
+  query: Record<string, any>,
 ) => {
   const paymentId = query.paymentID;
   const callbackStatus = query.status;
 
+  console.log("bKash Callback Received:", {
+    paymentId,
+    callbackStatus,
+  });
+
   if (!paymentId || !callbackStatus) {
     throw new AppError(
       httpStatus.BAD_REQUEST,
-      "Payment ID or payment status is missing"
+      "Payment ID or payment status is missing",
     );
   }
 
-  // Handle failure/cancel BEFORE executing payment
-  if (callbackStatus === "failure" || callbackStatus === "cancel") {
+  // STEP 1: Handle failure or cancellation
+  if (
+    callbackStatus === "failure" ||
+    callbackStatus === "cancel"
+  ) {
     const payment = await prisma.payment.findFirst({
-      where: { bkashPaymentId: paymentId },
+      where: {
+        bkashPaymentId: paymentId,
+      },
     });
 
     if (payment) {
       await prisma.payment.update({
-        where: { id: payment.id },
+        where: {
+          id: payment.id,
+        },
         data: {
           status:
             callbackStatus === "failure"
@@ -358,22 +364,24 @@ const bookAppointmentCallback = async (
     };
   }
 
+  // STEP 2: Handle unknown callback status
   if (callbackStatus !== "success") {
     return {
       redirectUrl: `${config.app_url}/dashboard/my-appointments?status=pending`,
     };
   }
 
-  // Execute only after success callback
+  // STEP 3: Get bKash access token
   const bkashIdToken = await getBkashIdToken();
 
   if (!bkashIdToken) {
     throw new AppError(
       httpStatus.BAD_GATEWAY,
-      "Unable to get bKash access token"
+      "Unable to get bKash access token",
     );
   }
 
+  // STEP 4: Execute payment
   const response = await fetch(
     `${config.bkash_base_url}/tokenized/checkout/execute`,
     {
@@ -387,12 +395,11 @@ const bookAppointmentCallback = async (
       body: JSON.stringify({
         paymentID: paymentId,
       }),
-    }
+    },
   );
 
   const executeResult = await response.json();
 
-  // IMPORTANT: Inspect actual response
   console.log("bKash Execute HTTP Status:", response.status);
   console.log("bKash Execute Result:", executeResult);
 
@@ -401,52 +408,89 @@ const bookAppointmentCallback = async (
     executeResult.statusCode !== "0000" ||
     executeResult.transactionStatus !== "Completed"
   ) {
-    console.error("bKash payment execution unsuccessful:", executeResult);
+    console.error(
+      "bKash payment execution unsuccessful:",
+      executeResult,
+    );
 
     return {
       redirectUrl: `${config.app_url}/dashboard/my-appointments?status=failure`,
     };
   }
 
-  // Only now update appointment and payment
+  // STEP 5: Find payment using bKash paymentID.
+  // Do NOT search appointment using merchantInvoiceNumber.
   const transactionResult = await prisma.$transaction(async (tx) => {
-    const appointment = await tx.appointment.findUnique({
+    const payment = await tx.payment.findFirst({
       where: {
-        id: executeResult.merchantInvoiceNumber,
+        bkashPaymentId: paymentId,
       },
       include: {
-        schedule: true,
-        payment: true,
+        appointment: {
+          include: {
+            schedule: true,
+          },
+        },
       },
     });
+
+    if (!payment) {
+      throw new AppError(
+        httpStatus.NOT_FOUND,
+        "Payment record not found for this bKash payment ID",
+      );
+    }
+
+    const appointment = payment.appointment;
 
     if (!appointment) {
       throw new AppError(
         httpStatus.NOT_FOUND,
-        "Appointment not found"
+        "Appointment not found for this payment",
       );
     }
 
-    // Avoid confirming the same payment twice
-    if (appointment.payment?.status === PaymentStatus.PAID) {
+    // STEP 6: Prevent duplicate callback processing
+    if (payment.status === PaymentStatus.PAID) {
+      console.log("Payment already processed:", paymentId);
+
       return {
         redirectUrl: `${config.app_url}/dashboard/my-appointments?status=success`,
       };
     }
 
+    if (appointment.status !== AppointmentStatus.PENDING) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Appointment is not pending",
+      );
+    }
+
+    const schedule = appointment.schedule;
+
+    if (schedule.availableSlots <= 0) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "No available slots remaining for this schedule",
+      );
+    }
+
+    // STEP 7: Calculate serial number
     const alreadyBookedSlots =
-      appointment.schedule.totalSlots -
-      appointment.schedule.availableSlots;
+      schedule.totalSlots - schedule.availableSlots;
 
     const serialNumber = alreadyBookedSlots + 1;
 
     const joiningTime = addMinutes(
-      appointment.schedule.startDateTime,
-      (serialNumber - 1) * 20
+      schedule.startDateTime,
+      (serialNumber - 1) * 20,
     );
 
+    // STEP 8: Confirm appointment
     await tx.appointment.update({
-      where: { id: appointment.id },
+      where: {
+        id: appointment.id,
+      },
       data: {
         status: AppointmentStatus.CONFIRMED,
         joiningTime,
@@ -454,8 +498,11 @@ const bookAppointmentCallback = async (
       },
     });
 
+    // STEP 9: Decrease available slots
     await tx.schedule.update({
-      where: { id: appointment.schedule.id },
+      where: {
+        id: schedule.id,
+      },
       data: {
         availableSlots: {
           decrement: 1,
@@ -463,17 +510,22 @@ const bookAppointmentCallback = async (
       },
     });
 
+    // STEP 10: Update payment
     await tx.payment.update({
       where: {
-        appointmentId: appointment.id,
+        id: payment.id,
       },
       data: {
         status: PaymentStatus.PAID,
         bkashTrxId: executeResult.trxID,
-        paidAt: executeResult.paymentExecuteTime,
+        paidAt: executeResult.paymentExecuteTime
+  ? String(executeResult.paymentExecuteTime)
+  : new Date().toISOString(),
         gatewayResponse: executeResult,
       },
     });
+
+    console.log("Appointment successfully confirmed:", appointment.id);
 
     return {
       redirectUrl: `${config.app_url}/dashboard/my-appointments?status=success`,

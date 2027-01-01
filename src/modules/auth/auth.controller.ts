@@ -13,15 +13,15 @@ const loginUser = catchAsync(async (req:Request, res:Response, next:NextFunction
 
     res.cookie("accessToken", accessToken,{
         httpOnly: true,
-        secure: false,
-        sameSite: "none",
+        secure: config.node_env === "development" ? false : true,
+        sameSite: config.node_env === "development" ? "lax" : "none",
         maxAge: 1000 * 60 * 60 * 24
     })
 
      res.cookie("refreshToken", refreshToken,{
         httpOnly: true,
-        secure: false,
-        sameSite: "none",
+           secure: config.node_env === "development" ? false : true,
+        sameSite: config.node_env === "development" ? "lax" : "none",
         maxAge: 1000 * 60 * 60 * 24 * 7
     })
 
@@ -121,10 +121,26 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
 		data: null,
 	});
 });
+
+const logout = catchAsync(async (req: Request, res: Response) => {
+	
+    res.clearCookie("accessToken"),
+    res.clearCookie("refreshToken"),
+
+	
+
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "User Logout Successfully",
+		data: null,
+	});
+});
 export const authController ={
     loginUser,
     refreshToken,
     googleLogin,
     forgotPassword,
-    resetPassword 
+    resetPassword ,
+    logout
 }

@@ -1,47 +1,58 @@
-
 import { prisma } from "./prisma.js";
-import { Role, SpecialistVerificationStatus } from "../../prisma/src/generated/prisma/enums.js";
-import corn from "node-cron";
+import {
+  Role,
+  SpecialistVerificationStatus,
+} from "../../prisma/src/generated/prisma/enums.js";
+import cron from "node-cron";
 
-
+// 1. Actual deletion service
 export const deleteUnverifiedSpecialists = async () => {
-	corn.schedule("*/10 * * * *", async () => {
-		try {
-			const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-			const deletedSpecialist = await prisma.user.deleteMany({
-				where: {
-					role: Role.SPECIALIST,
-					emailVerified: false,
-					createdAt: { lt: oneHourAgo },
-					specialist: {
-						verificationStatus: SpecialistVerificationStatus.PENDING,
-					},
-				},
-			});
+  try {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
 
-			if (deletedSpecialist.count > 0) {
-				console.log(`
-                Cron: Deleted ${deletedSpecialist.count} unverified email Specialist applications older than 1 hour
-                `);
-			}
-		} catch (error) {
-			console.log(
-				"Cron: Failed to delete unverified Specialist applications",
-				error,
-			);
-		}
+    const deletedSpecialist = await prisma.user.deleteMany({
+      where: {
+        role: Role.SPECIALIST,
+        emailVerified: false,
+        createdAt: {
+          lt: oneHourAgo,
+        },
+        specialist: {
+          verificationStatus: SpecialistVerificationStatus.PENDING,
+        },
+      },
+    });
 
-		console.log("Unverified Specialist Delete cron schedule (every 10 minutes)");
-	});
+    if (deletedSpecialist.count > 0) {
+      console.log(
+        `Cron: Deleted ${deletedSpecialist.count} unverified Specialist applications older than 1 hour`,
+      );
+    }
+
+    return deletedSpecialist.count;
+  } catch (error) {
+    console.error(
+      "Cron: Failed to delete unverified Specialist applications",
+      error,
+    );
+
+    throw error;
+  }
 };
 
-// export const reindexDoctorEmbeddings = async () => {
-// 	cron.schedule("0 3 * * *", async () => {
-// 		try {
-// 			const count = await reindexAllSpecialist();
-// 			console.log(`Cron: re-index ${count} Specialist for the chatbot`);
-// 		} catch (error) {
-// 			console.error("Cron: failed to re-index Specialist for the chatbot");
-// 		}
-// 	});
-// };
+// 2. Cron scheduler
+export const scheduleDeleteUnverifiedSpecialists = () => {
+  cron.schedule("*/10 * * * *", async () => {
+    console.log("Cron: Checking unverified Specialist applications...");
+
+    try {
+      const count = await deleteUnverifiedSpecialists();
+
+      console.log(`Cron: Cleanup completed. Deleted ${count} specialists.`);
+    } catch (error) {
+      console.error("Cron: Specialist cleanup failed:", error);
+    }
+  });
+
+  console.log("Unverified Specialist cleanup scheduled (every 10 minutes)");
+};
