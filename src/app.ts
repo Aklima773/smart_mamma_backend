@@ -30,15 +30,10 @@ import { PrescriptionRoutes } from "./modules/prescription/prescription.route.js
 
 const app : Application = express();
 
-app.use(
-  cors({
-    origin: [
-      "http://localhost:3000",
-      "https://smartmammafrontend.vercel.app",
-    ],
+app.use(cors({
+    origin : config.app_url,
     credentials: true,
-  })
-);
+}))
 
 
 // const endpointSecret = config.stripe_webhook_secret
