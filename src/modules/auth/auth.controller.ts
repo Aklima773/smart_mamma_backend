@@ -5,6 +5,13 @@ import { sendResponse } from "../../utils/sendResponse.js";
 import httpStatus from "http-status";
 import config from "../../config/index.js";
 
+const cookieOptions = {
+    httpOnly: true,
+    secure: config.node_env !== "development",
+    sameSite: (config.node_env === "development" ? "lax" : "none") as "lax" | "none",
+    path: "/",
+};
+
 const loginUser = catchAsync(async (req:Request, res:Response, next:NextFunction)=>{
 
     const payload = req.body;
@@ -12,16 +19,13 @@ const loginUser = catchAsync(async (req:Request, res:Response, next:NextFunction
     const {accessToken, refreshToken} = await authService.loginUser(payload);
 
     res.cookie("accessToken", accessToken,{
-        httpOnly: true,
-        secure: config.node_env === "development" ? false : true,
-        sameSite: config.node_env === "development" ? "lax" : "none",
+       
+        ...cookieOptions,
         maxAge: 1000 * 60 * 60 * 24
     })
 
      res.cookie("refreshToken", refreshToken,{
-        httpOnly: true,
-           secure: config.node_env === "development" ? false : true,
-        sameSite: config.node_env === "development" ? "lax" : "none",
+        ...cookieOptions,
         maxAge: 1000 * 60 * 60 * 24 * 7
     })
 
@@ -45,15 +49,11 @@ const googleLogin = catchAsync(async (req: Request, res: Response) => {
 	const { accessToken, refreshToken } = result;
 
 	res.cookie("accessToken", accessToken, {
-		httpOnly: true,
-		secure: config.node_env === "development" ? false : true,
-		sameSite: config.node_env === "development" ? "lax" : "none",
+	...cookieOptions,
 		maxAge: 1000 * 60 * 60 * 24, // 24 hour or 1 day
 	});
 	res.cookie("refreshToken", refreshToken, {
-		httpOnly: true,
-		secure: config.node_env === "development" ? false : true,
-		sameSite: config.node_env === "development" ? "lax" : "none",
+		...cookieOptions,
 		maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
 	});
 
@@ -75,9 +75,7 @@ const refreshToken = catchAsync(async (req:Request, res:Response, next:NextFunct
    const {accessToken} = await authService.refreshToken(refreshToken);
    
    res.cookie("accessToken", accessToken,{
-        httpOnly: true,
-        secure: false,
-        sameSite: "none",
+       ...cookieOptions,
         maxAge: 1000 * 60 * 60 * 24
     })
 
@@ -124,6 +122,7 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
 
 const logout = catchAsync(async (req: Request, res: Response) => {
 	
+    
     res.clearCookie("accessToken"),
     res.clearCookie("refreshToken"),
 
